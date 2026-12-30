@@ -9,15 +9,16 @@
 - [ ] Godot editor/runtime validation
 
 ## Milestone 2 — Vertical slice
-- [x] Procedural compact city block with low-cost 3D geometry
-- [x] Reusable procedural character placeholder with articulated limbs
-- [x] Procedural idle, locomotion gait, and airborne pose animation foundation
+- [x] Procedural compact city block
+- [x] Reusable procedural character placeholder and motion animation foundation
+- [x] Three selectable character profiles with shared movement/animation controller
+- [x] Character selector buttons and keyboard shortcuts
 - [ ] Replace prototype geometry with original detailed art assets
 - [ ] Imported rigged character and polished animation state machine
 - [ ] Objective/checkpoint expansion, non-graphic arcade encounter, pause/settings
 
 ## Milestone 3 — Campaign systems
-- [ ] Three playable characters and character selection
+- [ ] Character-specific models, equipment, voices, and abilities
 - [ ] Mission progression and branching dialogue
 - [ ] Difficulty selection, upgrades and cosmetic menus
 - [ ] Save/load system
