@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/npc_manager.gd" id="8_npc_manager"]
 [ext_resource type="Script" path="res://scripts/companion_manager.gd" id="9_companion_manager"]
 [ext_resource type="Script" path="res://scripts/weather_controller.gd" id="10_weather"]
+[ext_resource type="Script" path="res://scripts/vehicle_manager.gd" id="11_vehicle"]
 
 [sub_resource type="Environment" id="Environment_city"]
 background_mode = 1
@@ -98,6 +99,9 @@ script = ExtResource("8_npc_manager")
 
 [node name="CompanionManager" type="Node3D" parent="."]
 script = ExtResource("9_companion_manager")
+
+[node name="VehicleManager" type="Node3D" parent="."]
+script = ExtResource("11_vehicle")
 
 [node name="TrainingDroneA" type="CharacterBody3D" parent="."]
 position = Vector3(-5, 0.5, -2)
