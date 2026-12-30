@@ -15,11 +15,11 @@
 - [x] Local campaign save and checkpoint position
 - [x] Training drone encounter and abstract pulse interaction
 - [x] Player shield, XP, levels and operator upgrades
-- [x] Campaign mission board with three mission entries
+- [x] Campaign mission board with five mission entries
 - [x] Mission unlocks, completion status and XP rewards
 - [x] Mission objective and extraction flow
 - [ ] Godot editor/runtime validation of mission flow and mobile UI
-- [x] Mission-specific district palettes, landmark structures and street dressing for all three campaign missions
+- [x] Mission-specific district palettes, landmark structures and street dressing for all five campaign missions
 - [ ] Further expand each mission into a separately authored scene with unique traversal and encounter beats
 - [x] Expanded procedural street dressing, street-facing facade windows, lamp posts, crosswalks, road-edge markers and benches
 - [ ] Replace prototype geometry with detailed art assets
@@ -38,7 +38,7 @@
 - [ ] Cosmetic unlocks and expanded save slots
 
 ## Milestone 4 — Content and polish
-- [ ] Additional missions and environments
+- [x] Add POWER GRID and SAFE PASSAGE campaign chapters with briefings, NPCs and district landmarks\n- [ ] Additional missions and environments
 - [x] Mission-aware dynamic weather cycle with clear, cloudy, rain and fog phases
 - [x] Continuous day/night cycle with dawn, daylight, sunset and night transitions
 - [x] Driveable utility transport prototype with enter/exit and mobile interaction
