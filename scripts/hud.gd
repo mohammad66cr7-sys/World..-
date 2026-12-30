@@ -4,7 +4,6 @@ signal character_selected(profile_id: String)
 signal training_pulse_requested
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
-
 @onready var objective_title: Label = $Panel/Margin/VBox/ObjectiveTitle
 @onready var objective_text: Label = $Panel/Margin/VBox/ObjectiveText
 @onready var status_text: Label = $Panel/Margin/VBox/StatusText
@@ -14,6 +13,7 @@ var selection_buttons: Dictionary = {}
 var operator_label: Label
 var shield_label: Label
 var feedback_label: Label
+var progression_label: Label
 var pause_overlay: Control
 var mobile_controls: Control
 var graphics_option: OptionButton
@@ -79,8 +79,8 @@ func _build_combat_hud() -> void:
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
 	panel.offset_left = 24.0
-	panel.offset_top = -112.0
-	panel.offset_right = 250.0
+	panel.offset_top = -140.0
+	panel.offset_right = 280.0
 	panel.offset_bottom = -24.0
 	add_child(panel)
 	var column := VBoxContainer.new()
@@ -89,6 +89,9 @@ func _build_combat_hud() -> void:
 	shield_label = Label.new()
 	shield_label.text = "SHIELD  100%"
 	column.add_child(shield_label)
+	progression_label = Label.new()
+	progression_label.text = "LEVEL 1  •  XP 0/100"
+	column.add_child(progression_label)
 	feedback_label = Label.new()
 	feedback_label.text = "TRAINING SYSTEM READY"
 	column.add_child(feedback_label)
@@ -101,6 +104,10 @@ func _build_combat_hud() -> void:
 func set_shield(value: float) -> void:
 	if is_instance_valid(shield_label):
 		shield_label.text = "SHIELD  " + str(roundi(value)) + "%"
+
+func set_progression(level: int, xp: int, required: int, points: int) -> void:
+	if is_instance_valid(progression_label):
+		progression_label.text = "LEVEL %d  •  XP %d/%d  •  POINTS %d" % [level, xp, required, points]
 
 func set_feedback(message: String) -> void:
 	if is_instance_valid(feedback_label):
