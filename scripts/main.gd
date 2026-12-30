@@ -105,8 +105,8 @@ func _on_interaction_requested() -> void:
 		interactable_manager.interact()
 	elif collectible_manager.has_nearby_item():
 		collectible_manager.interact()
-	else:
-		npc_manager.interact()
+	elif side_activity_manager.has_nearby_activity():
+		side_activity_manager.interact()
 	else:
 		npc_manager.interact()
 
