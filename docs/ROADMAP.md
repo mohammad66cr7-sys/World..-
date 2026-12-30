@@ -15,9 +15,13 @@
 - [x] Main menu and operator selection
 - [x] Settings for difficulty, graphics quality, and master volume
 - [x] Local settings persistence
+- [x] In-game pause overlay, resume and return-to-main-menu flow
+- [x] Quick graphics and volume controls in pause menu
+- [x] HUD operator identity display
 - [ ] Replace prototype geometry with original detailed art assets
 - [ ] Imported rigged character and polished animation state machine
 - [ ] Objective/checkpoint expansion, encounters, pause/settings polish
+- [ ] Godot editor/runtime validation of pause and mobile UI
 
 ## Milestone 3 — Campaign systems
 - [ ] Character-specific models, equipment, voices, and abilities
