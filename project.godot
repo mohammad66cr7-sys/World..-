@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 GameSettings="*res://scripts/game_settings.gd"
 GameProgress="*res://scripts/game_progress.gd"
 Progression="*res://scripts/progression.gd"
+Campaign="*res://scripts/campaign.gd"
 
 [display]
 window/size/viewport_width=1280
