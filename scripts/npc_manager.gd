@@ -39,7 +39,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	scan_elapsed += delta
-	if scan_elapsed < 0.15:
+	if scan_elapsed < 0.20:
 		return
 	scan_elapsed = 0.0
 	_update_nearest_npc()
