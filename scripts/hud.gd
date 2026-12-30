@@ -18,6 +18,7 @@ var feedback_label: Label
 var progression_label: Label
 var interaction_button: Button
 var vehicle_button: Button
+var radar_widget: Control
 var pause_overlay: Control
 var mobile_controls: Control
 var graphics_option: OptionButton
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_build_pause_button()
 	_build_pause_overlay()
 	_build_combat_hud()
+	_build_radar()
 	_refresh_operator_label()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -116,6 +118,24 @@ func _build_combat_hud() -> void:
 	pulse_button.custom_minimum_size.y = 42
 	pulse_button.pressed.connect(func(): training_pulse_requested.emit())
 	column.add_child(pulse_button)
+
+func _build_radar() -> void:
+	radar_widget = Control.new()
+	radar_widget.name = "MissionRadar"
+	radar_widget.set_script(load("res://scripts/radar_display.gd"))
+	radar_widget.anchor_left = 0.0
+	radar_widget.anchor_top = 0.0
+	radar_widget.anchor_right = 0.0
+	radar_widget.anchor_bottom = 0.0
+	radar_widget.offset_left = 18.0
+	radar_widget.offset_top = 18.0
+	radar_widget.offset_right = 168.0
+	radar_widget.offset_bottom = 168.0
+	add_child(radar_widget)
+
+func update_radar(player_pos: Vector3, target_pos: Vector3, npcs: Array[Vector3], collectibles: Array[Vector3], panels: Array[Vector3]) -> void:
+	if is_instance_valid(radar_widget) and radar_widget.has_method("update_map"):
+		radar_widget.update_map(player_pos, target_pos, npcs, collectibles, panels)
 
 func set_shield(value: float) -> void:
 	if is_instance_valid(shield_label):
