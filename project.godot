@@ -14,6 +14,7 @@ GameProgress="*res://scripts/game_progress.gd"
 Progression="*res://scripts/progression.gd"
 Campaign="*res://scripts/campaign.gd"
 StoryManager="*res://scripts/story_manager.gd"
+Cosmetics="*res://scripts/cosmetics.gd"
 
 [display]
 window/size/viewport_width=1280
