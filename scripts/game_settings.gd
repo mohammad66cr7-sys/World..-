@@ -27,6 +27,27 @@ func load_settings() -> void:
 	graphics_quality = str(config.get_value("game", "graphics_quality", "high"))
 	master_volume = float(config.get_value("game", "master_volume", 0.8))
 
+func get_mission_time_multiplier() -> float:
+	match difficulty:
+		"easy": return 1.25
+		"hard": return 0.85
+		_: return 1.0
+
+func get_mission_reward_multiplier() -> float:
+	match difficulty:
+		"easy": return 0.9
+		"hard": return 1.2
+		_: return 1.0
+
+func get_time_challenge_bonus() -> int:
+	match difficulty:
+		"easy": return 50
+		"hard": return 110
+		_: return 75
+
+func get_difficulty_name() -> String:
+	return {"easy": "EASY", "normal": "NORMAL", "hard": "HARD"}.get(difficulty, "NORMAL")
+
 func set_volume(value: float) -> void:
 	master_volume = clampf(value, 0.0, 1.0)
 	_apply_volume()
