@@ -40,7 +40,7 @@
 ## Milestone 4 — Content and polish
 - [ ] Additional missions and environments
 - [x] Mission-aware dynamic weather cycle with clear, cloudy, rain and fog phases
-- [ ] Day/night cycle variants
+- [x] Continuous day/night cycle with dawn, daylight, sunset and night transitions
 - [ ] Vehicle traversal prototypes
 - [ ] Audio, accessibility, localization
 - [ ] Performance profiling and asset-size budget
