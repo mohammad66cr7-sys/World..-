@@ -16,6 +16,7 @@ extends Node3D
 var current_interaction_prompt := ""
 
 var autosave_elapsed := 0.0
+var radar_elapsed := 0.0
 const AUTOSAVE_INTERVAL := 12.0
 
 func _ready() -> void:
@@ -72,10 +73,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_interaction_prompt()
+	radar_elapsed += delta
+	if radar_elapsed >= 0.20:
+		radar_elapsed = 0.0
+		_update_radar()
 	autosave_elapsed += delta
 	if autosave_elapsed >= AUTOSAVE_INTERVAL and not get_tree().paused:
 		autosave_elapsed = 0.0
 		_save_progress()
+
+func _update_radar() -> void:
+	var target := extraction_zone.global_position
+	hud.update_radar(player.global_position, target, npc_manager.get_map_positions(), collectible_manager.get_map_positions(), interactable_manager.get_map_positions())
 
 func _update_interaction_prompt() -> void:
 	var prompt := ""
