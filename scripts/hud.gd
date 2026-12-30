@@ -273,12 +273,12 @@ func _build_mission_report() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.name = "MissionReportScroll"
-	scroll.custom_minimum_size = Vector2(minf(480.0, get_viewport_rect().size.x - 28.0), minf(610.0, get_viewport_rect().size.y - 28.0))
+	scroll.custom_minimum_size = Vector2(minf(480.0, get_viewport().get_visible_rect().size.x - 28.0), minf(610.0, get_viewport().get_visible_rect().size.y - 28.0))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	center.add_child(scroll)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = minf(456.0, get_viewport_rect().size.x - 36.0)
+	panel.custom_minimum_size.x = minf(456.0, get_viewport().get_visible_rect().size.x - 36.0)
 	_style_panel(panel)
 	scroll.add_child(panel)
 
@@ -358,14 +358,14 @@ func _build_pause_overlay() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.name = "PauseMenuScroll"
-	scroll.custom_minimum_size = Vector2(minf(460.0, get_viewport_rect().size.x - 32.0), minf(620.0, get_viewport_rect().size.y - 32.0))
+	scroll.custom_minimum_size = Vector2(minf(460.0, get_viewport().get_visible_rect().size.x - 32.0), minf(620.0, get_viewport().get_visible_rect().size.y - 32.0))
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	center.add_child(scroll)
 
 	pause_panel = PanelContainer.new()
-	pause_panel.custom_minimum_size.x = minf(440.0, get_viewport_rect().size.x - 40.0)
+	pause_panel.custom_minimum_size.x = minf(440.0, get_viewport().get_visible_rect().size.x - 40.0)
 	_style_panel(pause_panel)
 	scroll.add_child(pause_panel)
 
@@ -561,11 +561,6 @@ func show_completion(summary: String) -> void:
 
 
 func _apply_hud_theme() -> void:
-	add_theme_color_override("font_color", Color(0.88, 0.93, 0.98))
-	add_theme_color_override("font_hover_color", Color.WHITE)
-	add_theme_color_override("font_pressed_color", Color.WHITE)
-	add_theme_color_override("font_focus_color", Color.WHITE)
-	add_theme_color_override("font_disabled_color", Color(0.42, 0.50, 0.58))
 	if is_instance_valid(mission_panel):
 		_style_panel(mission_panel)
 	if is_instance_valid(training_status_panel):
@@ -612,7 +607,7 @@ func _style_button(button: Button, accent: bool) -> void:
 	button.add_theme_font_size_override("font_size", 13)
 
 func _apply_responsive_layout() -> void:
-	var viewport_size := get_viewport_rect().size
+	var viewport_size := get_viewport().get_visible_rect().size
 	var width := viewport_size.x
 	var compact := width < 760.0
 	if is_instance_valid(mission_panel):
