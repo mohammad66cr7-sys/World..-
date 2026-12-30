@@ -53,6 +53,7 @@ namespace IronShadow.Editor
             systems.AddComponent<IronShadow.MissionRuntime>();
             systems.AddComponent<IronShadow.MissionHud>();
             systems.AddComponent<IronShadow.GameMenu>();
+            systems.AddComponent<IronShadow.MissionNavigator>();
             CreateVehicle(player.transform, follow, systems.GetComponent<IronShadow.MobileInput>());
 
             // Mission 1: visit three signal beacons.
