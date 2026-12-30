@@ -24,7 +24,7 @@ func _build_interface() -> void:
 	add_child(center)
 
 	var shell := PanelContainer.new()
-	shell.custom_minimum_size = Vector2(560, 0)
+	shell.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 32.0), 0)
 	center.add_child(shell)
 
 	menu_column = VBoxContainer.new()
@@ -52,7 +52,7 @@ func _build_interface() -> void:
 		var profile := CharacterRoster.get_profile(profile_id)
 		var button := Button.new()
 		button.text = str(profile["display_name"]) + "\n" + str(profile["callsign"])
-		button.custom_minimum_size = Vector2(150, 58)
+		button.custom_minimum_size = Vector2(0, 58)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_select_character.bind(profile_id))
 		character_row.add_child(button)
@@ -79,7 +79,7 @@ func _build_interface() -> void:
 
 	settings_panel = PanelContainer.new()
 	settings_panel.visible = false
-	settings_panel.custom_minimum_size = Vector2(560, 0)
+	settings_panel.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 32.0), 0)
 	center.add_child(settings_panel)
 	_build_settings()
 
