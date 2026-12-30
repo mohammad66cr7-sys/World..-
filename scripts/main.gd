@@ -12,6 +12,7 @@ extends Node3D
 @onready var side_activity_manager: Node = $SideActivityManager
 @onready var city_event_manager: Node = $CityEventManager
 @onready var collectible_manager: Node = $CollectibleManager
+@onready var route_guidance: Node3D = $RouteGuidance
 
 var current_interaction_prompt := ""
 
@@ -86,6 +87,7 @@ func _update_radar() -> void:
 	var target := extraction_zone.global_position
 	hud.update_radar(player.global_position, target, npc_manager.get_map_positions(), collectible_manager.get_map_positions(), interactable_manager.get_map_positions())
 	hud.update_city_map(player.global_position, target, npc_manager.get_map_positions(), collectible_manager.get_map_positions(), interactable_manager.get_map_positions())
+	route_guidance.set_route(player.global_position, target)
 
 func _update_interaction_prompt() -> void:
 	var prompt := ""
