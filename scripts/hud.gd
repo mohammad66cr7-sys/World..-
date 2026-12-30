@@ -2,16 +2,34 @@ extends CanvasLayer
 
 signal character_selected(profile_id: String)
 
+const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
+
 @onready var objective_title: Label = $Panel/Margin/VBox/ObjectiveTitle
 @onready var objective_text: Label = $Panel/Margin/VBox/ObjectiveText
 @onready var status_text: Label = $Panel/Margin/VBox/StatusText
 
 var selected_profile := "vanguard"
 var selection_buttons: Dictionary = {}
+var operator_label: Label
+var pause_overlay: Control
+var mobile_controls: Control
+var graphics_option: OptionButton
+var volume_slider: HSlider
+var is_paused := false
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mobile_controls = get_node_or_null("MobileControls") as Control
 	status_text.text = "MISSION 01  •  TRAINING SECTOR"
 	_build_character_selector()
+	_build_pause_button()
+	_build_pause_overlay()
+	_refresh_operator_label()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		toggle_pause()
+		get_viewport().set_input_as_handled()
 
 func _build_character_selector() -> void:
 	var panel := PanelContainer.new()
@@ -39,19 +57,160 @@ func _build_character_selector() -> void:
 		selection_buttons[profile_id] = button
 	_update_selection_style()
 
+func _build_pause_button() -> void:
+	var button := Button.new()
+	button.name = "PauseButton"
+	button.text = "Ⅱ  PAUSE"
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.offset_left = -132.0
+	button.offset_top = 108.0
+	button.offset_right = -24.0
+	button.offset_bottom = 152.0
+	button.pressed.connect(toggle_pause)
+	add_child(button)
+
+func _build_pause_overlay() -> void:
+	pause_overlay = Control.new()
+	pause_overlay.name = "PauseOverlay"
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.visible = false
+	pause_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(pause_overlay)
+
+	var shade := ColorRect.new()
+	shade.color = Color(0.015, 0.025, 0.04, 0.88)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.add_child(shade)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2( minf(440.0, get_viewport_rect().size.x - 36.0), 0)
+	center.add_child(panel)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	panel.add_child(column)
+
+	var title := Label.new()
+	title.text = "OPERATION PAUSED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 25)
+	column.add_child(title)
+
+	var resume := Button.new()
+	resume.text = "RESUME OPERATION"
+	resume.custom_minimum_size.y = 48
+	resume.pressed.connect(resume_game)
+	column.add_child(resume)
+
+	var settings_title := Label.new()
+	settings_title.text = "QUICK SETTINGS"
+	column.add_child(settings_title)
+
+	var graphics_label := Label.new()
+	graphics_label.text = "GRAPHICS QUALITY"
+	column.add_child(graphics_label)
+
+	graphics_option = OptionButton.new()
+	graphics_option.add_item("Low", 0)
+	graphics_option.add_item("Medium", 1)
+	graphics_option.add_item("High", 2)
+	graphics_option.select(_graphics_index(GameSettings.graphics_quality))
+	graphics_option.item_selected.connect(_on_graphics_changed)
+	column.add_child(graphics_option)
+
+	var volume_label := Label.new()
+	volume_label.text = "MASTER VOLUME"
+	column.add_child(volume_label)
+
+	volume_slider = HSlider.new()
+	volume_slider.min_value = 0.0
+	volume_slider.max_value = 1.0
+	volume_slider.step = 0.05
+	volume_slider.value = GameSettings.master_volume
+	volume_slider.value_changed.connect(_on_volume_changed)
+	column.add_child(volume_slider)
+
+	var menu_button := Button.new()
+	menu_button.text = "RETURN TO MAIN MENU"
+	menu_button.custom_minimum_size.y = 44
+	menu_button.pressed.connect(_return_to_main_menu)
+	column.add_child(menu_button)
+
 func set_selected_profile(profile_id: String) -> void:
 	selected_profile = profile_id
 	_update_selection_style()
+	_refresh_operator_label()
 
 func _select_character(profile_id: String) -> void:
 	selected_profile = profile_id
 	_update_selection_style()
+	_refresh_operator_label()
 	character_selected.emit(profile_id)
 
 func _update_selection_style() -> void:
 	for profile_id in selection_buttons:
 		var button: Button = selection_buttons[profile_id]
 		button.disabled = profile_id == selected_profile
+
+func _refresh_operator_label() -> void:
+	if not is_instance_valid(operator_label):
+		operator_label = Label.new()
+		operator_label.name = "OperatorLabel"
+		operator_label.anchor_left = 1.0
+		operator_label.anchor_right = 1.0
+		operator_label.offset_left = -300.0
+		operator_label.offset_top = 164.0
+		operator_label.offset_right = -24.0
+		operator_label.offset_bottom = 192.0
+		operator_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		add_child(operator_label)
+	var profile := CharacterRoster.get_profile(selected_profile)
+	operator_label.text = "OPERATOR  •  " + str(profile["display_name"]) + " / " + str(profile["callsign"])
+
+func toggle_pause() -> void:
+	if is_paused:
+		resume_game()
+	else:
+		pause_game()
+
+func pause_game() -> void:
+	if is_paused:
+		return
+	is_paused = true
+	get_tree().paused = true
+	pause_overlay.visible = true
+	if is_instance_valid(mobile_controls):
+		mobile_controls.visible = false
+
+func resume_game() -> void:
+	is_paused = false
+	pause_overlay.visible = false
+	get_tree().paused = false
+	if is_instance_valid(mobile_controls):
+		mobile_controls.visible = OS.has_feature("mobile")
+
+func _return_to_main_menu() -> void:
+	get_tree().paused = false
+	is_paused = false
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+func _on_graphics_changed(index: int) -> void:
+	GameSettings.graphics_quality = ["low", "medium", "high"][index]
+	GameSettings.save_settings()
+	var sun := get_tree().current_scene.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if sun:
+		sun.shadow_enabled = GameSettings.graphics_quality == "high"
+
+func _on_volume_changed(value: float) -> void:
+	GameSettings.set_volume(value)
+
+func _graphics_index(value: String) -> int:
+	return {"low": 0, "medium": 1, "high": 2}.get(value, 2)
 
 func set_objective(title: String, description: String) -> void:
 	objective_title.text = title
