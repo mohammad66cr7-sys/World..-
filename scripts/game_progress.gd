@@ -8,6 +8,7 @@ var objective_completed := false
 var selected_character := "vanguard"
 var difficulty := "normal"
 var active_mission_id := "training_sector"
+var mission_state: Dictionary = {}
 
 func _ready() -> void:
 	load_progress()
@@ -26,15 +27,18 @@ func load_progress() -> bool:
 	selected_character = str(config.get_value("progress", "selected_character", "vanguard"))
 	difficulty = str(config.get_value("progress", "difficulty", "normal"))
 	active_mission_id = str(config.get_value("progress", "active_mission_id", "training_sector"))
+	var stored_state: Variant = config.get_value("progress", "mission_state", {})
+	mission_state = stored_state if stored_state is Dictionary else {}
 	return true
 
-func save_progress(position: Vector3, rotation: Vector3, completed: bool, character_id: String, difficulty_id: String, mission_id: String = "training_sector") -> void:
+func save_progress(position: Vector3, rotation: Vector3, completed: bool, character_id: String, difficulty_id: String, mission_id: String = "training_sector", state: Dictionary = {}) -> void:
 	checkpoint_position = position
 	checkpoint_rotation = rotation
 	objective_completed = completed
 	selected_character = character_id
 	difficulty = difficulty_id
 	active_mission_id = mission_id
+	mission_state = state.duplicate(true)
 	has_progress = true
 	var config := ConfigFile.new()
 	config.set_value("progress", "has_progress", true)
@@ -44,11 +48,13 @@ func save_progress(position: Vector3, rotation: Vector3, completed: bool, charac
 	config.set_value("progress", "selected_character", selected_character)
 	config.set_value("progress", "difficulty", difficulty)
 	config.set_value("progress", "active_mission_id", active_mission_id)
+	config.set_value("progress", "mission_state", mission_state)
 	config.save(SAVE_PATH)
 
 func clear_progress() -> void:
 	has_progress = false
 	objective_completed = false
+	mission_state.clear()
 	var absolute_path := ProjectSettings.globalize_path(SAVE_PATH)
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(absolute_path)
