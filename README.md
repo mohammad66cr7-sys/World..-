@@ -80,3 +80,5 @@ No intermediate APKs will be produced. The Android APK is reserved for the final
 - Mission select board redesigned with scrollable mission cards, campaign completion progress, per-mission briefing text, status, XP rewards and start/replay actions
 - Settings screen reorganized into scrollable difficulty, graphics and audio cards with contextual descriptions and a live master-volume percentage
 - Operator selection redesigned as horizontally scrollable profile cards for KAI, NOVA and ROOK, with their roster descriptions and a clear current-selection state
+
+- Redesigned the in-game pause overlay with a responsive scrollable control panel, current operator/objective summary, prominent resume action, quick graphics/audio settings, live volume percentage and save-before-exit guidance
