@@ -25,7 +25,11 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Dynamic sky tint, ambient illumination and directional-light color/intensity throughout the cycle
 - Driveable procedural utility transport with enter/exit interaction, keyboard controls and mobile HUD button
 - Third-person vehicle camera and lightweight forward/reverse/steering movement
-- Two additional campaign chapters: POWER GRID (municipal service check) and SAFE PASSAGE (community route guidance)\n- Mission-specific NPC dialogue and story briefings for all five chapters\n- Training drones only appear in the signal-sweep mission
+- Two additional campaign chapters: POWER GRID (municipal service check) and SAFE PASSAGE (community route guidance)
+- Mission-specific NPC dialogue and story briefings for all five chapters
+- Three nearby municipal control panels with visual verified states and keyboard/touch interaction in POWER GRID
+- Extraction remains locked until all three POWER GRID panels are checked
+- Training drones only appear in the signal-sweep mission
 - Three distinct procedural operator silhouettes: KAI's reinforced armour, NOVA's lightweight recon visor/comms kit, and ROOK's support pack and utility pouches
 - Procedural player animation with smoother idle breathing, walking/running gait, arm and leg swings, body lean, and airborne pose transitions
 - Android touch joystick, swipe-to-look, jump and camera buttons
