@@ -2,6 +2,7 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,9 +10,11 @@ namespace IronShadow.Editor
 {
     public static class IronShadowSceneBuilder
     {
+        private static readonly Dictionary<int, Material> MaterialCache = new Dictionary<int, Material>();
         [MenuItem("Iron Shadow/Build Starter Scene")]
         public static void Build()
         {
+            MaterialCache.Clear();
             Directory.CreateDirectory("Assets/Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -65,6 +68,8 @@ namespace IronShadow.Editor
             systems.AddComponent<IronShadow.GameMenu>();
             systems.AddComponent<IronShadow.MissionNavigator>();
             systems.AddComponent<IronShadow.WorldEnvironmentCycle>().Configure(light, rain);
+            systems.AddComponent<IronShadow.AudioDirector>();
+            systems.AddComponent<IronShadow.RuntimePerformance>();
             CreateVehicle(player.transform, follow, systems.GetComponent<IronShadow.MobileInput>());
 
             // Mission 1: visit three signal beacons.
@@ -269,10 +274,14 @@ namespace IronShadow.Editor
 
         private static Material MakeMaterial(Color color)
         {
+            int key = color.GetHashCode();
+            Material cached;
+            if (MaterialCache.TryGetValue(key, out cached) && cached != null) return cached;
             var shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             var material = new Material(shader);
             material.color = color;
+            MaterialCache[key] = material;
             return material;
         }
 
