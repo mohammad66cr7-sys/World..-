@@ -135,15 +135,53 @@ func _create_building_shell(building: Node3D, height: float, street_side: float,
 
 func _create_interior_furnishing(building: Node3D, street_side: float, building_index: int, building_height: float) -> void:
 	var desk_material := _material(Color(0.20, 0.25, 0.28))
+	var wood_material := _material(Color(0.30, 0.22, 0.16))
+	var fabric_material := _material(Color(0.24, 0.34, 0.37))
 	var terminal_material := _material(Color(0.12, 0.68, 0.78), 1.3)
+	var warm_light := Color(0.78, 0.86, 1.0) if building_index % 2 == 0 else Color(1.0, 0.76, 0.52)
+	var floor_y := -building_height * 0.5 + 0.24
 	var interior_y := -building_height * 0.5 + 1.0
-	_add_box_visual_on(building, "InteriorDesk", Vector3(0, interior_y, 0.65), Vector3(2.0, 0.16, 0.8), desk_material)
-	_add_box_visual_on(building, "InteriorDeskLegA", Vector3(-0.75, interior_y - 0.55, 0.65), Vector3(0.12, 1.0, 0.12), dark_material)
-	_add_box_visual_on(building, "InteriorDeskLegB", Vector3(0.75, interior_y - 0.55, 0.65), Vector3(0.12, 1.0, 0.12), dark_material)
-	_add_box_visual_on(building, "InteriorDisplay", Vector3(0, interior_y + 0.52, 0.30), Vector3(0.95, 0.62, 0.10), terminal_material)
+
+	# A low divider creates a second readable room zone without blocking the entrance.
+	_add_room_piece(building, "InteriorDivider", Vector3(1.45, -building_height * 0.5 + 1.05, -1.15), Vector3(0.16, 2.1, 3.2), dark_material)
+	_add_box_visual_on(building, "InteriorDesk", Vector3(-0.65, interior_y, 0.65), Vector3(2.0, 0.16, 0.8), desk_material)
+	_add_box_visual_on(building, "InteriorDeskLegA", Vector3(-1.35, interior_y - 0.45, 0.65), Vector3(0.12, 0.9, 0.12), dark_material)
+	_add_box_visual_on(building, "InteriorDeskLegB", Vector3(0.05, interior_y - 0.45, 0.65), Vector3(0.12, 0.9, 0.12), dark_material)
+	_add_box_visual_on(building, "InteriorDisplay", Vector3(-0.65, interior_y + 0.52, 0.30), Vector3(0.95, 0.62, 0.10), terminal_material)
+
+	# Seating, storage and wall shelving vary between buildings.
+	_add_box_visual_on(building, "InteriorSeatBase", Vector3(-2.15, floor_y + 0.48, -2.35), Vector3(1.15, 0.18, 0.62), fabric_material)
+	_add_box_visual_on(building, "InteriorSeatBack", Vector3(-2.15, floor_y + 0.88, -2.62), Vector3(1.15, 0.72, 0.14), fabric_material)
+	_add_box_visual_on(building, "InteriorCabinet", Vector3(2.55, floor_y + 0.95, 2.7), Vector3(0.72, 1.9, 1.0), wood_material)
+	_add_box_visual_on(building, "InteriorShelf", Vector3(-2.6, floor_y + 1.65, 2.8), Vector3(1.25, 0.12, 0.55), wood_material)
+	for shelf_index in range(3):
+		_add_box_visual_on(building, "ArchiveBox_%d" % shelf_index, Vector3(-2.95 + float(shelf_index) * 0.36, floor_y + 1.92, 2.8), Vector3(0.28, 0.38, 0.38), accent_material if shelf_index == building_index % 3 else dark_material)
+
+	# A rug and ceiling fixtures make the room feel inhabited.
+	_add_box_visual_on(building, "InteriorRug", Vector3(-0.7, floor_y + 0.025, -2.0), Vector3(2.8, 0.035, 2.0), fabric_material)
+	for light_index in range(2):
+		var light := OmniLight3D.new()
+		light.name = "InteriorCeilingLight_%d" % light_index
+		light.position = Vector3(-1.8 + float(light_index) * 3.2, -building_height * 0.5 + 2.72, -1.8 + float(light_index) * 3.0)
+		light.light_color = warm_light
+		light.light_energy = 0.65
+		light.omni_range = 5.5
+		light.shadow_enabled = false
+		building.add_child(light)
+		_add_box_visual_on(building, "CeilingFixture_%d" % light_index, light.position - Vector3(0, 0.12, 0), Vector3(0.72, 0.08, 0.34), terminal_material)
+
+	# Small mission-themed wall panels are decorative information, not combat equipment.
+	var notice := Label3D.new()
+	notice.text = _interior_notice_text(building_index)
+	notice.position = Vector3(-3.15, -building_height * 0.5 + 2.15, -0.15)
+	notice.rotation.y = -PI * 0.5
+	notice.font_size = 20
+	notice.modulate = Color(0.82, 0.90, 0.94)
+	building.add_child(notice)
+
 	var terminal := Area3D.new()
 	terminal.name = "InteriorTerminal_%d" % building_index
-	terminal.position = Vector3(0, -building_height * 0.5 + 1.25, 0.1)
+	terminal.position = Vector3(-0.65, -building_height * 0.5 + 1.25, 0.1)
 	terminal.add_to_group("interior_terminals")
 	var shape_node := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
@@ -154,11 +192,22 @@ func _create_interior_furnishing(building: Node3D, street_side: float, building_
 	building.add_child(terminal)
 	var sign := Label3D.new()
 	sign.text = _interior_terminal_title(building_index)
-	sign.position = Vector3(0, -building_height * 0.5 + 1.8, -1.0)
+	sign.position = Vector3(-0.65, -building_height * 0.5 + 1.8, -1.0)
 	sign.font_size = 18
 	sign.modulate = Color(0.70, 0.90, 0.96)
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	building.add_child(sign)
+
+func _interior_notice_text(index: int) -> String:
+	var notices := [
+		"GREYBRIDGE PUBLIC RECORDS",
+		"INDUSTRIAL SERVICE NOTICE",
+		"COMMUNITY SUPPORT DESK",
+		"POWER NETWORK STATUS",
+		"SAFE ROUTE BULLETIN",
+		"FACILITY MAINTENANCE"
+	]
+	return notices[(index + (Campaign.MISSIONS.find(Campaign.selected_mission) if Campaign.MISSIONS.has(Campaign.selected_mission) else 0)) % notices.size()]
 
 func _interior_terminal_title(index: int) -> String:
 	var titles := ["CITY ARCHIVE", "SERVICE DIRECTORY", "COMMUNITY BULLETIN", "POWER STATUS", "ROUTE INFORMATION", "MAINTENANCE LOG", "WEATHER DESK", "VISITOR REGISTER"]
