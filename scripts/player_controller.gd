@@ -92,6 +92,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	elif Input.is_action_just_pressed("jump"):
 		velocity.y = jump_velocity
+		AudioManager.play_effect("footstep")
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if mobile_move.length() > 0.08:
 		input_vector = mobile_move
@@ -107,6 +108,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	body_mesh.set_motion(horizontal_speed / maxf(run_speed, 0.01), not is_on_floor(), delta)
+	AudioManager.update_footsteps(horizontal_speed, is_on_floor(), delta)
 
 func use_training_pulse() -> void:
 	if pulse_cooldown > 0.0:
@@ -124,6 +126,7 @@ func use_training_pulse() -> void:
 	if target and target.has_method("receive_tag"):
 		target.receive_tag()
 		pulse_cooldown = 1.0
+		AudioManager.play_pulse()
 		pulse_feedback.emit("TRAINING PULSE SENT")
 	else:
 		pulse_feedback.emit("NO DRONE IN RANGE")
