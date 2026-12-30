@@ -12,6 +12,7 @@ var upgrades_panel: PanelContainer
 var missions_panel: PanelContainer
 var story_panel: PanelContainer
 var cosmetics_panel: PanelContainer
+var achievements_panel: PanelContainer
 var cosmetics_option: OptionButton
 var cosmetics_status: Label
 var story_column: VBoxContainer
@@ -94,6 +95,11 @@ func _build_interface() -> void:
 	cosmetics_button.custom_minimum_size.y = 44
 	cosmetics_button.pressed.connect(_show_cosmetics)
 	menu_column.add_child(cosmetics_button)
+	var achievements_button := Button.new()
+	achievements_button.text = "ACHIEVEMENTS"
+	achievements_button.custom_minimum_size.y = 44
+	achievements_button.pressed.connect(_show_achievements)
+	menu_column.add_child(achievements_button)
 	var settings_button := Button.new()
 	settings_button.text = "SETTINGS"
 	settings_button.custom_minimum_size.y = 44
@@ -125,6 +131,47 @@ func _build_interface() -> void:
 	story_panel.visible = false
 	center.add_child(story_panel)
 	_build_story_panel()
+	achievements_panel = PanelContainer.new()
+	achievements_panel.visible = false
+	center.add_child(achievements_panel)
+	_build_achievements()
+
+func _build_achievements() -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 9)
+	achievements_panel.add_child(column)
+	_add_label(column, "CAMPAIGN ACHIEVEMENTS")
+	var summary := Label.new()
+	summary.name = "AchievementSummary"
+	column.add_child(summary)
+	var list := VBoxContainer.new()
+	list.name = "AchievementList"
+	column.add_child(list)
+	_add_back_button(column)
+	_refresh_achievements()
+
+func _refresh_achievements() -> void:
+	if not is_instance_valid(achievements_panel):
+		return
+	var column := achievements_panel.get_child(0) as VBoxContainer
+	var summary := column.get_node("AchievementSummary") as Label
+	var list := column.get_node("AchievementList") as VBoxContainer
+	for child in list.get_children():
+		child.queue_free()
+	var definitions := AchievementManager.get_definitions()
+	summary.text = "UNLOCKED  %d / %d" % [AchievementManager.unlocked_ids.size(), definitions.size()]
+	for item in definitions:
+		var achievement_id := str(item["id"])
+		var unlocked := AchievementManager.is_unlocked(achievement_id)
+		var label := Label.new()
+		label.text = "%s  •  %s\\n%s" % ["UNLOCKED" if unlocked else "LOCKED", str(item["title"]), str(item["description"])]
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(label)
+
+func _show_achievements() -> void:
+	_hide_all_panels()
+	achievements_panel.visible = true
+	_refresh_achievements()
 
 func _build_settings() -> void:
 	var column := VBoxContainer.new()
@@ -400,6 +447,7 @@ func _hide_all_panels() -> void:
 	cosmetics_panel.visible = false
 	missions_panel.visible = false
 	story_panel.visible = false
+	achievements_panel.visible = false
 
 func _hide_panels() -> void:
 	settings_panel.visible = false
@@ -407,6 +455,7 @@ func _hide_panels() -> void:
 	cosmetics_panel.visible = false
 	missions_panel.visible = false
 	story_panel.visible = false
+	achievements_panel.visible = false
 	menu_column.get_parent().visible = true
 
 func _add_back_button(parent: Node) -> void:
