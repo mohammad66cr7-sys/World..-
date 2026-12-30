@@ -6,10 +6,15 @@ namespace IronShadow
     public sealed class MissionMarker : MonoBehaviour
     {
         [SerializeField] private bool destination;
+        [SerializeField] private int activeMissionIndex = -1;
         private bool activated;
         private int lastMission = -1;
 
-        public void Configure(bool isDestination) => destination = isDestination;
+        public void Configure(bool isDestination, int missionIndex = -1)
+        {
+            destination = isDestination;
+            activeMissionIndex = missionIndex;
+        }
 
         private void OnTriggerEnter(Collider other)
         {
@@ -23,6 +28,7 @@ namespace IronShadow
                 activated = false;
             }
             if (activated) return;
+            if (!destination && activeMissionIndex >= 0 && runtime.SelectedMission != activeMissionIndex) return;
 
             if (destination)
             {
