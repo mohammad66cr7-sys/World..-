@@ -16,6 +16,7 @@ var operator_label: Label
 var shield_label: Label
 var feedback_label: Label
 var progression_label: Label
+var challenge_label: Label
 var interaction_button: Button
 var vehicle_button: Button
 var radar_widget: Control
@@ -104,6 +105,9 @@ func _build_combat_hud() -> void:
 	progression_label = Label.new()
 	progression_label.text = "LEVEL 1  •  XP 0/100"
 	column.add_child(progression_label)
+	challenge_label = Label.new()
+	challenge_label.text = "TIME CHALLENGE  03:00"
+	column.add_child(challenge_label)
 	feedback_label = Label.new()
 	feedback_label.text = "TRAINING SYSTEM READY"
 	column.add_child(feedback_label)
@@ -175,6 +179,14 @@ func update_city_map(player_pos: Vector3, target_pos: Vector3, npcs: Array[Vecto
 func set_shield(value: float) -> void:
 	if is_instance_valid(shield_label):
 		shield_label.text = "SHIELD  " + str(roundi(value)) + "%"
+
+func set_challenge_status(remaining_seconds: int, time_limit: int, active: bool) -> void:
+	if not is_instance_valid(challenge_label):
+		return
+	var minutes := int(remaining_seconds / 60)
+	var seconds := remaining_seconds % 60
+	var status := "ACTIVE" if active else "ENDED"
+	challenge_label.text = "TIME CHALLENGE  %02d:%02d  •  %s" % [minutes, seconds, status]
 
 func set_progression(level: int, xp: int, required: int, points: int) -> void:
 	if is_instance_valid(progression_label):
