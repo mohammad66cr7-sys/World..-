@@ -8,6 +8,7 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Mission story briefings with character dialogue and saved narrative response choices
 - Mission objectives and extraction completion flow
 - Mission completion XP rewards and persistent campaign state
+- Optional per-mission time challenges with countdown HUD, non-failing time expiry and a one-time 75 XP completion bonus
 - Persistent operator XP, levels and upgrade points
 - Mobility, shield capacity and training pulse-range upgrades
 - Training drone encounter with abstract pulse interaction
