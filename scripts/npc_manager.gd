@@ -117,6 +117,9 @@ func _update_nearest_npc() -> void:
 		var current_data: Dictionary = npc_records[nearby_index]["data"]
 		prompt_changed.emit("TALK • " + str(current_data["name"]), true)
 
+func has_nearby_npc() -> bool:
+	return nearby_index >= 0 and nearby_index < npc_records.size()
+
 func interact() -> void:
 	if nearby_index < 0 or nearby_index >= npc_records.size():
 		return
