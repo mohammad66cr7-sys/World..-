@@ -82,3 +82,5 @@ No intermediate APKs will be produced. The Android APK is reserved for the final
 - Operator selection redesigned as horizontally scrollable profile cards for KAI, NOVA and ROOK, with their roster descriptions and a clear current-selection state
 
 - Redesigned the in-game pause overlay with a responsive scrollable control panel, current operator/objective summary, prominent resume action, quick graphics/audio settings, live volume percentage and save-before-exit guidance
+
+- Mission completion debrief redesigned with a dimmed full-screen overlay, responsive scrollable report card, prominent final rank, readable performance breakdown and clear return-to-board action
