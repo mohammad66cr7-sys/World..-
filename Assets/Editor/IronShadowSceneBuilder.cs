@@ -18,6 +18,15 @@ namespace IronShadow.Editor
             ground.name = "Greybridge_Ground";
             ground.transform.localScale = new Vector3(8f, 1f, 8f);
 
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.48f, 0.52f, 0.58f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.48f, 0.54f, 0.62f);
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = 45f;
+            RenderSettings.fogEndDistance = 125f;
+            CreateCityEnvironment();
+
             var player = new GameObject("Player_Operator");
             player.transform.position = new Vector3(0f, 1f, 0f);
             var capsule = player.AddComponent<CharacterController>();
@@ -53,6 +62,108 @@ namespace IronShadow.Editor
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Greybridge_Prototype.unity");
             AssetDatabase.SaveAssets();
             Debug.Log("Iron Shadow starter scene created.");
+        }
+
+
+        private static void CreateCityEnvironment()
+        {
+            var asphalt = MakeMaterial(new Color(0.12f, 0.14f, 0.17f));
+            var sidewalk = MakeMaterial(new Color(0.34f, 0.36f, 0.38f));
+            var concrete = MakeMaterial(new Color(0.42f, 0.45f, 0.48f));
+            var glass = MakeMaterial(new Color(0.12f, 0.28f, 0.36f));
+            var gold = MakeMaterial(new Color(0.72f, 0.52f, 0.22f));
+
+            CreateBlock("Main_Road", new Vector3(0f, 0.035f, 15f), new Vector3(9f, 0.08f, 58f), asphalt);
+            CreateBlock("West_Sidewalk", new Vector3(-5.3f, 0.08f, 15f), new Vector3(1.4f, 0.16f, 58f), sidewalk);
+            CreateBlock("East_Sidewalk", new Vector3(5.3f, 0.08f, 15f), new Vector3(1.4f, 0.16f, 58f), sidewalk);
+
+            float[] positions = { -8f, 3f, 16f, 29f, 42f };
+            for (int i = 0; i < positions.Length; i++)
+            {
+                float z = positions[i];
+                float westHeight = 8f + (i % 3) * 3f;
+                float eastHeight = 10f + ((i + 1) % 3) * 2.5f;
+                CreateBuilding("Greybridge_West_" + i, new Vector3(-14f, westHeight * 0.5f, z), new Vector3(8f, westHeight, 8f), concrete, glass);
+                CreateBuilding("Greybridge_East_" + i, new Vector3(14f, eastHeight * 0.5f, z + 4f), new Vector3(8f, eastHeight, 8f), concrete, glass);
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                float z = -4f + i * 10f;
+                CreateStreetLamp(new Vector3(-6.1f, 0f, z), gold);
+                CreateStreetLamp(new Vector3(6.1f, 0f, z + 4f), gold);
+            }
+
+            for (int i = 0; i < 7; i++)
+            {
+                float z = -10f + i * 10f;
+                CreateTree(new Vector3(-9f, 0f, z));
+                CreateTree(new Vector3(9f, 0f, z + 4f));
+            }
+        }
+
+        private static void CreateBuilding(string name, Vector3 position, Vector3 scale, Material wall, Material windows)
+        {
+            var building = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            building.name = name;
+            building.transform.position = position;
+            building.transform.localScale = scale;
+            building.GetComponent<Renderer>().sharedMaterial = wall;
+
+            var facade = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            facade.name = name + "_Glass_Facade";
+            facade.transform.position = position + new Vector3(0f, 0f, -scale.z * 0.501f);
+            facade.transform.localScale = new Vector3(scale.x * 0.72f, scale.y * 0.78f, 0.04f);
+            facade.GetComponent<Renderer>().sharedMaterial = windows;
+            Object.DestroyImmediate(facade.GetComponent<Collider>());
+        }
+
+        private static void CreateStreetLamp(Vector3 position, Material metal)
+        {
+            var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pole.name = "Street_Lamp";
+            pole.transform.position = position + Vector3.up * 2f;
+            pole.transform.localScale = new Vector3(0.08f, 2f, 0.08f);
+            pole.GetComponent<Renderer>().sharedMaterial = metal;
+            var lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            lamp.name = "Lamp_Light";
+            lamp.transform.position = position + new Vector3(0f, 4.05f, 0f);
+            lamp.transform.localScale = Vector3.one * 0.28f;
+            lamp.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(1f, 0.78f, 0.42f));
+            Object.DestroyImmediate(lamp.GetComponent<Collider>());
+        }
+
+        private static void CreateTree(Vector3 position)
+        {
+            var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            trunk.name = "Street_Tree_Trunk";
+            trunk.transform.position = position + Vector3.up;
+            trunk.transform.localScale = new Vector3(0.22f, 1f, 0.22f);
+            trunk.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.28f, 0.19f, 0.12f));
+            var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            crown.name = "Street_Tree_Crown";
+            crown.transform.position = position + Vector3.up * 2.6f;
+            crown.transform.localScale = new Vector3(1.7f, 2.2f, 1.7f);
+            crown.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.16f, 0.32f, 0.22f));
+            Object.DestroyImmediate(crown.GetComponent<Collider>());
+        }
+
+        private static void CreateBlock(string name, Vector3 position, Vector3 scale, Material material)
+        {
+            var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            block.name = name;
+            block.transform.position = position;
+            block.transform.localScale = scale;
+            block.GetComponent<Renderer>().sharedMaterial = material;
+        }
+
+        private static Material MakeMaterial(Color color)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            var material = new Material(shader);
+            material.color = color;
+            return material;
         }
 
         private static void CreateMarker(string objectName, Vector3 position, bool destination)
