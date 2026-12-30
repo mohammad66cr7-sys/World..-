@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/training_drone.gd" id="7_drone"]
 [ext_resource type="Script" path="res://scripts/npc_manager.gd" id="8_npc_manager"]
 [ext_resource type="Script" path="res://scripts/companion_manager.gd" id="9_companion_manager"]
+[ext_resource type="Script" path="res://scripts/weather_controller.gd" id="10_weather"]
 
 [sub_resource type="Environment" id="Environment_city"]
 background_mode = 1
@@ -50,6 +51,9 @@ environment = SubResource("Environment_city")
 
 [node name="CityBlock" type="Node3D" parent="."]
 script = ExtResource("5_city")
+
+[node name="WeatherController" type="Node" parent="."]
+script = ExtResource("10_weather")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.9, -0.55, 0)
