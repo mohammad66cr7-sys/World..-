@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/city_block.gd" id="5_city"]
 [ext_resource type="PackedScene" path="res://scenes/character_visual.tscn" id="6_character"]
 [ext_resource type="Script" path="res://scripts/training_drone.gd" id="7_drone"]
+[ext_resource type="Script" path="res://scripts/npc_manager.gd" id="8_npc_manager"]
 
 [sub_resource type="Environment" id="Environment_city"]
 background_mode = 1
@@ -86,6 +87,9 @@ current = true
 
 [node name="MissionDirector" type="Node" parent="."]
 script = ExtResource("4_mission")
+
+[node name="NPCManager" type="Node3D" parent="."]
+script = ExtResource("8_npc_manager")
 
 [node name="TrainingDroneA" type="CharacterBody3D" parent="."]
 position = Vector3(-5, 0.5, -2)
