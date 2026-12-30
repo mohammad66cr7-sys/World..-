@@ -22,7 +22,7 @@ var cosmetics_option: OptionButton
 var cosmetics_status: Label
 var story_column: VBoxContainer
 var story_mission_id := "training_sector"
-var character_buttons: Dictionary = {}
+var character_buttons: Dictionary = {}\nvar character_status_labels: Dictionary = {}
 var upgrade_labels: Dictionary = {}
 var mission_buttons: Dictionary = {}
 var mission_status_labels: Dictionary = {}
@@ -65,18 +65,7 @@ func _build_interface() -> void:
 	menu_column.add_child(subtitle)
 	_add_separator(menu_column)
 	_add_label(menu_column, "SELECT YOUR OPERATOR")
-	var character_row := HBoxContainer.new()
-	character_row.add_theme_constant_override("separation", 8)
-	menu_column.add_child(character_row)
-	for profile_id in ["vanguard", "recon", "support"]:
-		var profile := CharacterRoster.get_profile(profile_id)
-		var button := Button.new()
-		button.text = str(profile["display_name"]) + "\n" + str(profile["callsign"])
-		button.custom_minimum_size = Vector2(0, 58)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_select_character.bind(profile_id))
-		character_row.add_child(button)
-		character_buttons[profile_id] = button
+	_build_character_select(menu_column)
 	_update_character_buttons()
 	var start := Button.new()
 	start.text = "NEW OPERATION"
@@ -160,6 +149,56 @@ func _build_interface() -> void:
 	_build_save_slots()
 	_apply_menu_theme()
 
+
+
+func _build_character_select(parent: VBoxContainer) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.name = "OperatorCardsScroll"
+	scroll.custom_minimum_size = Vector2(0, 154)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(scroll)
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 9)
+	scroll.add_child(cards)
+	for profile_id in ["vanguard", "recon", "support"]:
+		var profile := CharacterRoster.get_profile(profile_id)
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(166, 136)
+		card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		cards.add_child(card)
+		var content := VBoxContainer.new()
+		content.add_theme_constant_override("separation", 5)
+		card.add_child(content)
+		var name_label := Label.new()
+		name_label.text = str(profile["display_name"])
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.add_theme_font_size_override("font_size", 15)
+		content.add_child(name_label)
+		var callsign_label := Label.new()
+		callsign_label.text = "CALLSIGN  •  " + str(profile["callsign"])
+		callsign_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		callsign_label.add_theme_font_size_override("font_size", 11)
+		callsign_label.add_theme_color_override("font_color", Color(0.30, 0.78, 0.88))
+		content.add_child(callsign_label)
+		var description := Label.new()
+		description.text = str(profile["description"])
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		content.add_child(description)
+		var status := Label.new()
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		status.add_theme_font_size_override("font_size", 11)
+		content.add_child(status)
+		character_status_labels[profile_id] = status
+		var button := Button.new()
+		button.text = "SELECT OPERATOR"
+		button.custom_minimum_size.y = 34
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_select_character.bind(profile_id))
+		content.add_child(button)
+		character_buttons[profile_id] = button
 
 func _build_save_slots() -> void:
 	var column := VBoxContainer.new()
@@ -658,7 +697,12 @@ func _select_character(profile_id: String) -> void:
 func _update_character_buttons() -> void:
 	for profile_id in character_buttons:
 		var button: Button = character_buttons[profile_id]
-		button.disabled = profile_id == selected_character
+		var is_selected := profile_id == selected_character
+		button.disabled = is_selected
+		button.text = "SELECTED" if is_selected else "SELECT OPERATOR"
+		var status: Label = character_status_labels[profile_id]
+		status.text = "CURRENT OPERATOR" if is_selected else "AVAILABLE"
+		status.add_theme_color_override("font_color", Color(0.35, 0.90, 0.72) if is_selected else Color(0.65, 0.75, 0.82))
 
 func _start_new_game() -> void:
 	GameProgress.clear_progress()
