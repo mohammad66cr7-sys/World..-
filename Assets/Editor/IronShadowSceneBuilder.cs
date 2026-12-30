@@ -14,6 +14,7 @@ namespace IronShadow.Editor
         [MenuItem("Iron Shadow/Build Starter Scene")]
         public static void Build()
         {
+            foreach (var entry in MaterialCache) if (entry.Value != null) Object.DestroyImmediate(entry.Value);
             MaterialCache.Clear();
             Directory.CreateDirectory("Assets/Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
