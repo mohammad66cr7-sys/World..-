@@ -159,6 +159,7 @@ func _on_challenge_completed(success: bool, reward: int) -> void:
 
 func _on_mission_completed(summary: String) -> void:
 	var reward := Campaign.complete_mission(Campaign.selected_mission)
+	reward = roundi(float(reward) * GameSettings.get_mission_reward_multiplier())
 	if reward > 0:
 		Progression.add_experience(reward)
 	hud.set_feedback("MISSION COMPLETE • +%d XP" % reward)
