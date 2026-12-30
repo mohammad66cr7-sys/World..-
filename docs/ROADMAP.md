@@ -38,7 +38,10 @@
 - [ ] Cosmetic unlocks and expanded save slots
 
 ## Milestone 4 — Content and polish
-- [x] Add POWER GRID and SAFE PASSAGE campaign chapters with briefings, NPCs and district landmarks\n- [ ] Additional missions and environments
+- [x] Add POWER GRID and SAFE PASSAGE campaign chapters with briefings, NPCs and district landmarks
+- [x] Proximity-based control panel interaction with keyboard and touch HUD input
+- [x] POWER GRID objective progress and extraction gate for all three verified panels
+- [ ] Additional missions and environments
 - [x] Mission-aware dynamic weather cycle with clear, cloudy, rain and fog phases
 - [x] Continuous day/night cycle with dawn, daylight, sunset and night transitions
 - [x] Driveable utility transport prototype with enter/exit and mobile interaction
