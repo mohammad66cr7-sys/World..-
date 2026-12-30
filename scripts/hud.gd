@@ -3,6 +3,7 @@ extends CanvasLayer
 signal character_selected(profile_id: String)
 signal training_pulse_requested
 signal interact_requested
+signal vehicle_toggle_requested
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 @onready var objective_title: Label = $Panel/Margin/VBox/ObjectiveTitle
@@ -16,6 +17,7 @@ var shield_label: Label
 var feedback_label: Label
 var progression_label: Label
 var interaction_button: Button
+var vehicle_button: Button
 var pause_overlay: Control
 var mobile_controls: Control
 var graphics_option: OptionButton
@@ -103,6 +105,12 @@ func _build_combat_hud() -> void:
 	interaction_button.visible = false
 	interaction_button.pressed.connect(func(): interact_requested.emit())
 	column.add_child(interaction_button)
+	vehicle_button = Button.new()
+	vehicle_button.text = "ENTER VEHICLE  [G]"
+	vehicle_button.custom_minimum_size.y = 42
+	vehicle_button.visible = false
+	vehicle_button.pressed.connect(func(): vehicle_toggle_requested.emit())
+	column.add_child(vehicle_button)
 	var pulse_button := Button.new()
 	pulse_button.text = "TRAINING PULSE  [F]"
 	pulse_button.custom_minimum_size.y = 42
@@ -122,6 +130,12 @@ func set_interaction_prompt(message: String, available: bool) -> void:
 		interaction_button.visible = available
 		if available:
 			interaction_button.text = message + "  [E]"
+
+func set_vehicle_prompt(message: String, available: bool) -> void:
+	if is_instance_valid(vehicle_button):
+		vehicle_button.visible = available
+		if available:
+			vehicle_button.text = message
 
 func show_npc_dialogue(speaker: String, message: String) -> void:
 	set_feedback(speaker + ": " + message)
