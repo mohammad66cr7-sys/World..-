@@ -74,3 +74,4 @@ No intermediate APKs will be produced. The Android APK is reserved for the final
 
 - Proximity-based city object interactions across enterable buildings: doors open/close, interior lights toggle, public information displays activate, elevator indicators update and story plaques reveal district history
 - Shared keyboard/touch interaction routing for interactive building objects, with short HUD feedback messages
+- Animated interaction feedback for city objects: pulsing floor halos, brief local glow, and smooth scale response when doors, lights, displays, elevator indicators or story plaques are used
