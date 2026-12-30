@@ -207,7 +207,7 @@ func _interior_notice_text(index: int) -> String:
 		"SAFE ROUTE BULLETIN",
 		"FACILITY MAINTENANCE"
 	]
-	return notices[(index + (Campaign.MISSIONS.find(Campaign.selected_mission) if Campaign.MISSIONS.has(Campaign.selected_mission) else 0)) % notices.size()]
+	return notices[index % notices.size()]
 
 func _interior_terminal_title(index: int) -> String:
 	var titles := ["CITY ARCHIVE", "SERVICE DIRECTORY", "COMMUNITY BULLETIN", "POWER STATUS", "ROUTE INFORMATION", "MAINTENANCE LOG", "WEATHER DESK", "VISITOR REGISTER"]
