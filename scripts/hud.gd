@@ -20,6 +20,7 @@ var challenge_label: Label
 var report_overlay: PanelContainer
 var report_title: Label
 var report_details: Label
+var report_rank_label: Label
 var interaction_button: Button
 var vehicle_button: Button
 var radar_widget: Control
@@ -238,31 +239,91 @@ func show_mission_report(title: String, details: String) -> void:
 	if not is_instance_valid(report_overlay):
 		_build_mission_report()
 	report_title.text = title
-	report_details.text = details
+	var detail_lines := details.split("\n")
+	var rank := "B"
+	var visible_lines: Array[String] = []
+	for line in detail_lines:
+		if line.begins_with("FINAL RANK"):
+			var parts := line.split("  ", false)
+			if not parts.is_empty():
+				rank = parts[parts.size() - 1].strip_edges()
+		elif line.strip_edges() != "":
+			visible_lines.append(line)
+	report_rank_label.text = "FINAL RANK  •  " + rank
+	report_details.text = "\n".join(visible_lines)
 	report_overlay.visible = true
 	get_tree().paused = true
 
 func _build_mission_report() -> void:
-	report_overlay = PanelContainer.new()
+	report_overlay = Control.new()
 	report_overlay.name = "MissionReport"
-	report_overlay.set_anchors_preset(Control.PRESET_CENTER)
-	report_overlay.position = Vector2(-210, -160)
-	report_overlay.custom_minimum_size = Vector2(420, 320)
+	report_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	report_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	report_overlay.visible = false
 	add_child(report_overlay)
+
+	var shade := ColorRect.new()
+	shade.color = Color(0.012, 0.022, 0.038, 0.92)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	report_overlay.add_child(shade)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	report_overlay.add_child(center)
+
+	var scroll := ScrollContainer.new()
+	scroll.name = "MissionReportScroll"
+	scroll.custom_minimum_size = Vector2(minf(480.0, get_viewport_rect().size.x - 28.0), minf(610.0, get_viewport_rect().size.y - 28.0))
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	center.add_child(scroll)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = minf(456.0, get_viewport_rect().size.x - 36.0)
+	_style_panel(panel)
+	scroll.add_child(panel)
+
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	report_overlay.add_child(column)
+	column.add_theme_constant_override("separation", 13)
+	panel.add_child(column)
+
+	var eyebrow := Label.new()
+	eyebrow.text = "MISSION DEBRIEF"
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	eyebrow.add_theme_font_size_override("font_size", 11)
+	eyebrow.add_theme_color_override("font_color", Color(0.30, 0.78, 0.90))
+	column.add_child(eyebrow)
+
 	report_title = Label.new()
 	report_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	report_title.add_theme_font_size_override("font_size", 24)
+	report_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	report_title.add_theme_font_size_override("font_size", 23)
 	column.add_child(report_title)
+
+	var divider := HSeparator.new()
+	column.add_child(divider)
+
+	report_rank_label = Label.new()
+	report_rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	report_rank_label.add_theme_font_size_override("font_size", 22)
+	report_rank_label.add_theme_color_override("font_color", Color(0.35, 0.86, 0.98))
+	column.add_child(report_rank_label)
+
+	var rank_hint := Label.new()
+	rank_hint.text = "PERFORMANCE SUMMARY"
+	rank_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rank_hint.add_theme_font_size_override("font_size", 11)
+	rank_hint.add_theme_color_override("font_color", Color(0.58, 0.70, 0.78))
+	column.add_child(rank_hint)
+
 	report_details = Label.new()
+	report_details.name = "MissionReportDetails"
 	report_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	report_details.add_theme_font_size_override("font_size", 14)
 	column.add_child(report_details)
+
 	var continue_button := Button.new()
 	continue_button.text = "RETURN TO MISSION BOARD"
-	continue_button.custom_minimum_size.y = 48
+	continue_button.custom_minimum_size.y = 50
 	_style_button(continue_button, true)
 	continue_button.pressed.connect(_return_to_menu)
 	column.add_child(continue_button)
