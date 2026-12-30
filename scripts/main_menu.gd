@@ -8,8 +8,10 @@ var volume_slider: HSlider
 var menu_column: VBoxContainer
 var settings_panel: PanelContainer
 var upgrades_panel: PanelContainer
+var missions_panel: PanelContainer
 var character_buttons: Dictionary = {}
 var upgrade_labels: Dictionary = {}
+var mission_buttons: Dictionary = {}
 
 func _ready() -> void:
 	selected_character = GameSettings.selected_character
@@ -56,15 +58,20 @@ func _build_interface() -> void:
 	_update_character_buttons()
 	var start := Button.new()
 	start.text = "NEW OPERATION"
-	start.custom_minimum_size.y = 52
+	start.custom_minimum_size.y = 48
 	start.pressed.connect(_start_new_game)
 	menu_column.add_child(start)
 	var continue_button := Button.new()
 	continue_button.text = "CONTINUE OPERATION"
-	continue_button.custom_minimum_size.y = 52
+	continue_button.custom_minimum_size.y = 48
 	continue_button.disabled = not GameProgress.has_progress
 	continue_button.pressed.connect(_continue_game)
 	menu_column.add_child(continue_button)
+	var missions_button := Button.new()
+	missions_button.text = "MISSION SELECT"
+	missions_button.custom_minimum_size.y = 44
+	missions_button.pressed.connect(_show_missions)
+	menu_column.add_child(missions_button)
 	var upgrades_button := Button.new()
 	upgrades_button.text = "OPERATOR UPGRADES"
 	upgrades_button.custom_minimum_size.y = 44
@@ -80,16 +87,19 @@ func _build_interface() -> void:
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.add_theme_font_size_override("font_size", 11)
 	menu_column.add_child(footer)
+
 	settings_panel = PanelContainer.new()
 	settings_panel.visible = false
-	settings_panel.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 32.0), 0)
 	center.add_child(settings_panel)
 	_build_settings()
 	upgrades_panel = PanelContainer.new()
 	upgrades_panel.visible = false
-	upgrades_panel.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 32.0), 0)
 	center.add_child(upgrades_panel)
 	_build_upgrades()
+	missions_panel = PanelContainer.new()
+	missions_panel.visible = false
+	center.add_child(missions_panel)
+	_build_missions()
 
 func _build_settings() -> void:
 	var column := VBoxContainer.new()
@@ -120,11 +130,7 @@ func _build_settings() -> void:
 	volume_slider.value = GameSettings.master_volume
 	volume_slider.value_changed.connect(_on_volume_changed)
 	column.add_child(volume_slider)
-	var back := Button.new()
-	back.text = "BACK TO MAIN MENU"
-	back.custom_minimum_size.y = 46
-	back.pressed.connect(_hide_panels)
-	column.add_child(back)
+	_add_back_button(column)
 
 func _build_upgrades() -> void:
 	var column := VBoxContainer.new()
@@ -146,12 +152,33 @@ func _build_upgrades() -> void:
 		button.text = "UPGRADE"
 		button.pressed.connect(_buy_upgrade.bind(id))
 		row.add_child(button)
-	var back := Button.new()
-	back.text = "BACK TO MAIN MENU"
-	back.custom_minimum_size.y = 46
-	back.pressed.connect(_hide_panels)
-	column.add_child(back)
+	_add_back_button(column)
 	_refresh_upgrades()
+
+func _build_missions() -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	missions_panel.add_child(column)
+	_add_label(column, "CAMPAIGN MISSION BOARD")
+	for mission in Campaign.MISSIONS:
+		var button := Button.new()
+		button.custom_minimum_size.y = 52
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_launch_mission.bind(mission["id"]))
+		column.add_child(button)
+		mission_buttons[mission["id"]] = button
+	_add_back_button(column)
+	_refresh_missions()
+
+func _refresh_missions() -> void:
+	for mission in Campaign.MISSIONS:
+		var id: String = mission["id"]
+		var button: Button = mission_buttons[id]
+		var unlocked := Campaign.is_unlocked(id)
+		var done := Campaign.completed_ids.has(id)
+		button.disabled = not unlocked
+		var status := "COMPLETED" if done else ("AVAILABLE" if unlocked else "LOCKED")
+		button.text = "%s  •  %s  •  %d XP" % [mission["title"], status, mission["reward"]]
 
 func _refresh_upgrades() -> void:
 	if not is_instance_valid(upgrades_panel):
@@ -167,15 +194,38 @@ func _buy_upgrade(id: String) -> void:
 	Progression.purchase_upgrade(id)
 	_refresh_upgrades()
 
+func _show_missions() -> void:
+	_hide_all_panels()
+	missions_panel.visible = true
+	_refresh_missions()
+
 func _show_upgrades() -> void:
-	menu_column.get_parent().visible = false
+	_hide_all_panels()
 	upgrades_panel.visible = true
 	_refresh_upgrades()
+
+func _show_settings() -> void:
+	_hide_all_panels()
+	settings_panel.visible = true
+
+func _hide_all_panels() -> void:
+	menu_column.get_parent().visible = false
+	settings_panel.visible = false
+	upgrades_panel.visible = false
+	missions_panel.visible = false
 
 func _hide_panels() -> void:
 	settings_panel.visible = false
 	upgrades_panel.visible = false
+	missions_panel.visible = false
 	menu_column.get_parent().visible = true
+
+func _add_back_button(parent: Node) -> void:
+	var back := Button.new()
+	back.text = "BACK TO MAIN MENU"
+	back.custom_minimum_size.y = 44
+	back.pressed.connect(_hide_panels)
+	parent.add_child(back)
 
 func _add_label(parent: Node, value: String) -> void:
 	var label := Label.new()
@@ -198,7 +248,9 @@ func _update_character_buttons() -> void:
 
 func _start_new_game() -> void:
 	GameProgress.clear_progress()
+	Campaign.reset_data()
 	Progression.reset_data()
+	Campaign.select_mission("training_sector")
 	GameSettings.selected_character = selected_character
 	GameSettings.save_settings()
 	get_tree().change_scene_to_file(GAME_SCENE)
@@ -206,14 +258,17 @@ func _start_new_game() -> void:
 func _continue_game() -> void:
 	if not GameProgress.load_progress():
 		return
+	Campaign.select_mission(GameProgress.active_mission_id)
 	GameSettings.selected_character = GameProgress.selected_character
 	GameSettings.difficulty = GameProgress.difficulty
 	GameSettings.save_settings()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
-func _show_settings() -> void:
-	menu_column.get_parent().visible = false
-	settings_panel.visible = true
+func _launch_mission(id: String) -> void:
+	if not Campaign.select_mission(id):
+		return
+	GameProgress.clear_progress()
+	get_tree().change_scene_to_file(GAME_SCENE)
 
 func _on_difficulty_changed(index: int) -> void:
 	GameSettings.difficulty = ["easy", "normal", "hard"][index]
