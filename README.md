@@ -32,6 +32,7 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Optional activity completion grants 35 XP and persists separately for each campaign mission
 - Shared interaction priority for mission panels, optional activities and nearby NPCs
 - Compact live mission radar showing player position, extraction destination, nearby NPCs, uncollected discoveries and pending control panels
+- Toggleable full-screen Greybridge city map with a schematic street grid and live player, destination, NPC, hidden-item and pending-panel markers; open with the CITY MAP button or M key
 - Radar refreshes smoothly during gameplay and clamps off-screen markers to its circular edge
 - Three hidden collectible discoveries per mission, with glowing procedural objects, proximity collection and persistent per-mission completion
 - Each hidden discovery grants 25 XP and displays a found-state marker
