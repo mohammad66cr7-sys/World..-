@@ -19,6 +19,7 @@ var progression_label: Label
 var interaction_button: Button
 var vehicle_button: Button
 var radar_widget: Control
+var city_map_widget: Control
 var pause_overlay: Control
 var mobile_controls: Control
 var graphics_option: OptionButton
@@ -34,9 +35,14 @@ func _ready() -> void:
 	_build_pause_overlay()
 	_build_combat_hud()
 	_build_radar()
+	_build_city_map()
 	_refresh_operator_label()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
+		_toggle_city_map()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		toggle_pause()
 		get_viewport().set_input_as_handled()
@@ -136,6 +142,35 @@ func _build_radar() -> void:
 func update_radar(player_pos: Vector3, target_pos: Vector3, npcs: Array[Vector3], collectibles: Array[Vector3], panels: Array[Vector3]) -> void:
 	if is_instance_valid(radar_widget) and radar_widget.has_method("update_map"):
 		radar_widget.update_map(player_pos, target_pos, npcs, collectibles, panels)
+
+func _build_city_map() -> void:
+	city_map_widget = Control.new()
+	city_map_widget.name = "FullCityMap"
+	city_map_widget.set_script(load("res://scripts/map_display.gd"))
+	city_map_widget.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	city_map_widget.visible = false
+	add_child(city_map_widget)
+	var button := Button.new()
+	button.name = "CityMapButton"
+	button.text = "CITY MAP  [M]"
+	button.anchor_left = 0.0
+	button.anchor_top = 0.0
+	button.offset_left = 18.0
+	button.offset_top = 178.0
+	button.offset_right = 148.0
+	button.offset_bottom = 218.0
+	button.pressed.connect(_toggle_city_map)
+	add_child(button)
+
+func _toggle_city_map() -> void:
+	if is_instance_valid(city_map_widget):
+		city_map_widget.visible = not city_map_widget.visible
+		if city_map_widget.visible:
+			city_map_widget.queue_redraw()
+
+func update_city_map(player_pos: Vector3, target_pos: Vector3, npcs: Array[Vector3], collectibles: Array[Vector3], panels: Array[Vector3]) -> void:
+	if is_instance_valid(city_map_widget) and city_map_widget.has_method("update_map"):
+		city_map_widget.update_map(player_pos, target_pos, npcs, collectibles, panels)
 
 func set_shield(value: float) -> void:
 	if is_instance_valid(shield_label):
