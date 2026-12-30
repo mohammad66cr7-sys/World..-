@@ -91,6 +91,9 @@ func load_slot(slot_id: int) -> bool:
 	Campaign.load_data()
 	Progression.load_data()
 	Cosmetics.load_data()
+	AchievementManager.unlocked_ids.clear()
+	AchievementManager.collectible_keys.clear()
+	AchievementManager.activity_keys.clear()
 	AchievementManager.load_data()
 	StoryManager.load_data()
 	return true
