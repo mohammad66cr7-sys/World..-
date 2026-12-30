@@ -164,3 +164,11 @@ func _save_completed() -> void:
 	config.load(SAVE_PATH)
 	config.set_value(Campaign.selected_mission, "completed", completed_ids)
 	config.save(SAVE_PATH)
+
+func get_map_positions() -> Array[Vector3]:
+	var positions: Array[Vector3] = []
+	for record in items:
+		if not bool(record["completed"]):
+			var item := record["node"] as Node3D
+			positions.append(item.global_position)
+	return positions
