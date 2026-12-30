@@ -9,6 +9,9 @@ var menu_column: VBoxContainer
 var settings_panel: PanelContainer
 var upgrades_panel: PanelContainer
 var missions_panel: PanelContainer
+var story_panel: PanelContainer
+var story_column: VBoxContainer
+var story_mission_id := "training_sector"
 var character_buttons: Dictionary = {}
 var upgrade_labels: Dictionary = {}
 var mission_buttons: Dictionary = {}
@@ -72,6 +75,11 @@ func _build_interface() -> void:
 	missions_button.custom_minimum_size.y = 44
 	missions_button.pressed.connect(_show_missions)
 	menu_column.add_child(missions_button)
+	var story_button := Button.new()
+	story_button.text = "STORY DOSSIER"
+	story_button.custom_minimum_size.y = 44
+	story_button.pressed.connect(_open_selected_story)
+	menu_column.add_child(story_button)
 	var upgrades_button := Button.new()
 	upgrades_button.text = "OPERATOR UPGRADES"
 	upgrades_button.custom_minimum_size.y = 44
@@ -100,6 +108,10 @@ func _build_interface() -> void:
 	missions_panel.visible = false
 	center.add_child(missions_panel)
 	_build_missions()
+	story_panel = PanelContainer.new()
+	story_panel.visible = false
+	center.add_child(story_panel)
+	_build_story_panel()
 
 func _build_settings() -> void:
 	var column := VBoxContainer.new()
@@ -170,6 +182,100 @@ func _build_missions() -> void:
 	_add_back_button(column)
 	_refresh_missions()
 
+
+func _build_story_panel() -> void:
+	story_column = VBoxContainer.new()
+	story_column.custom_minimum_size.x = minf(520.0, get_viewport_rect().size.x - 48.0)
+	story_column.add_theme_constant_override("separation", 9)
+	story_panel.add_child(story_column)
+	_add_label(story_column, "STORY BRIEFING")
+	var title := Label.new()
+	title.name = "StoryTitle"
+	title.add_theme_font_size_override("font_size", 23)
+	story_column.add_child(title)
+	var chapter := Label.new()
+	chapter.name = "StoryChapter"
+	story_column.add_child(chapter)
+	var location := Label.new()
+	location.name = "StoryLocation"
+	story_column.add_child(location)
+	var summary := Label.new()
+	summary.name = "StorySummary"
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary.custom_minimum_size.y = 68
+	story_column.add_child(summary)
+	var cast := Label.new()
+	cast.name = "StoryCast"
+	cast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story_column.add_child(cast)
+	_add_separator(story_column)
+	var dialogue := Label.new()
+	dialogue.name = "StoryDialogue"
+	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue.custom_minimum_size.y = 105
+	story_column.add_child(dialogue)
+	_add_label(story_column, "YOUR TEAM'S RESPONSE")
+	for choice_id in ["careful", "people", "teamwork", "review", "reassure", "account"]:
+		var button := Button.new()
+		button.name = "Choice_" + choice_id
+		button.pressed.connect(_choose_story_response.bind(choice_id))
+		story_column.add_child(button)
+	var result := Label.new()
+	result.name = "StoryResult"
+	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result.custom_minimum_size.y = 48
+	story_column.add_child(result)
+	var continue_button := Button.new()
+	continue_button.text = "CONTINUE TO MISSION"
+	continue_button.custom_minimum_size.y = 46
+	continue_button.pressed.connect(_continue_from_story)
+	story_column.add_child(continue_button)
+	_add_back_button(story_column)
+
+func _open_selected_story() -> void:
+	_open_story(Campaign.selected_mission)
+
+func _open_story(mission_id: String) -> void:
+	story_mission_id = mission_id
+	_hide_all_panels()
+	story_panel.visible = true
+	_refresh_story()
+
+func _refresh_story() -> void:
+	var data := StoryManager.get_story(story_mission_id)
+	story_column.get_node("StoryTitle").text = str(data["title"])
+	story_column.get_node("StoryChapter").text = str(data["chapter"])
+	story_column.get_node("StoryLocation").text = str(data["location"])
+	story_column.get_node("StorySummary").text = str(data["summary"])
+	story_column.get_node("StoryCast").text = "TEAM: " + str(data["cast"])
+	var dialogue_text := ""
+	for line in data["dialogue"]:
+		dialogue_text += "%s: %s\n" % [line["speaker"], line["line"]]
+	story_column.get_node("StoryDialogue").text = dialogue_text
+	var visible_ids: Array[String] = []
+	for choice in data["choices"]:
+		var choice_id := str(choice["id"])
+		visible_ids.append(choice_id)
+		var button := story_column.get_node("Choice_" + choice_id) as Button
+		button.visible = true
+		button.text = str(choice["label"])
+		button.disabled = str(StoryManager.selected_responses.get(story_mission_id, "")) == choice_id
+	for choice_id in ["careful", "people", "teamwork", "review", "reassure", "account"]:
+		if not visible_ids.has(choice_id):
+			(story_column.get_node("Choice_" + choice_id) as Button).visible = false
+	story_column.get_node("StoryResult").text = StoryManager.get_choice_result(story_mission_id)
+
+func _choose_story_response(choice_id: String) -> void:
+	StoryManager.choose_response(story_mission_id, choice_id)
+	_refresh_story()
+
+func _continue_from_story() -> void:
+	Campaign.select_mission(story_mission_id)
+	GameProgress.clear_progress()
+	GameSettings.selected_character = selected_character
+	GameSettings.save_settings()
+	get_tree().change_scene_to_file(GAME_SCENE)
+
 func _refresh_missions() -> void:
 	for mission in Campaign.MISSIONS:
 		var id: String = mission["id"]
@@ -213,11 +319,13 @@ func _hide_all_panels() -> void:
 	settings_panel.visible = false
 	upgrades_panel.visible = false
 	missions_panel.visible = false
+	story_panel.visible = false
 
 func _hide_panels() -> void:
 	settings_panel.visible = false
 	upgrades_panel.visible = false
 	missions_panel.visible = false
+	story_panel.visible = false
 	menu_column.get_parent().visible = true
 
 func _add_back_button(parent: Node) -> void:
@@ -267,8 +375,7 @@ func _continue_game() -> void:
 func _launch_mission(id: String) -> void:
 	if not Campaign.select_mission(id):
 		return
-	GameProgress.clear_progress()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	_open_story(id)
 
 func _on_difficulty_changed(index: int) -> void:
 	GameSettings.difficulty = ["easy", "normal", "hard"][index]
