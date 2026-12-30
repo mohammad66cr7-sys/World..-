@@ -24,7 +24,7 @@ func apply_profile(profile_id: String) -> void:
 	accent_tint = profile["accent_tint"]
 	helmet_tint = profile["helmet_tint"]
 	for child in get_children():
-		child.queue_free()
+		child.free()
 	_build_model()
 
 func _build_model() -> void:
