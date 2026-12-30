@@ -25,6 +25,9 @@ var vehicle_button: Button
 var radar_widget: Control
 var city_map_widget: Control
 var pause_overlay: Control
+var pause_panel: PanelContainer
+var pause_summary_label: Label
+var pause_volume_label: Label
 var mobile_controls: Control
 var mission_panel: Control
 var character_selector_panel: Control
@@ -282,60 +285,131 @@ func _build_pause_overlay() -> void:
 	pause_overlay.visible = false
 	pause_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(pause_overlay)
+
 	var shade := ColorRect.new()
-	shade.color = Color(0.015, 0.025, 0.04, 0.88)
+	shade.color = Color(0.012, 0.022, 0.038, 0.90)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.add_child(shade)
+
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(minf(440.0, get_viewport_rect().size.x - 36.0), 0)
-	_style_panel(panel)
-	center.add_child(panel)
+
+	var scroll := ScrollContainer.new()
+	scroll.name = "PauseMenuScroll"
+	scroll.custom_minimum_size = Vector2(minf(460.0, get_viewport_rect().size.x - 32.0), minf(620.0, get_viewport_rect().size.y - 32.0))
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	center.add_child(scroll)
+
+	pause_panel = PanelContainer.new()
+	pause_panel.custom_minimum_size.x = minf(440.0, get_viewport_rect().size.x - 40.0)
+	_style_panel(pause_panel)
+	scroll.add_child(pause_panel)
+
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	panel.add_child(column)
+	column.add_theme_constant_override("separation", 11)
+	pause_panel.add_child(column)
+
+	var eyebrow := Label.new()
+	eyebrow.text = "OPERATION CONTROL"
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	eyebrow.add_theme_font_size_override("font_size", 11)
+	eyebrow.add_theme_color_override("font_color", Color(0.30, 0.78, 0.90))
+	column.add_child(eyebrow)
+
 	var title := Label.new()
 	title.text = "OPERATION PAUSED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 25)
 	column.add_child(title)
+
+	var divider := HSeparator.new()
+	column.add_child(divider)
+
+	var mission_heading := Label.new()
+	mission_heading.text = "CURRENT MISSION"
+	mission_heading.add_theme_font_size_override("font_size", 12)
+	mission_heading.add_theme_color_override("font_color", Color(0.30, 0.78, 0.90))
+	column.add_child(mission_heading)
+
+	pause_summary_label = Label.new()
+	pause_summary_label.name = "PauseMissionSummary"
+	pause_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pause_summary_label.text = "OPERATOR  •  " + selected_profile.to_upper()
+	column.add_child(pause_summary_label)
+
 	var resume := Button.new()
 	resume.text = "RESUME OPERATION"
-	resume.custom_minimum_size.y = 48
+	resume.custom_minimum_size.y = 50
 	_style_button(resume, true)
 	resume.pressed.connect(resume_game)
 	column.add_child(resume)
-	var settings_title := Label.new()
-	settings_title.text = "QUICK SETTINGS"
-	column.add_child(settings_title)
+
+	var settings_heading := Label.new()
+	settings_heading.text = "QUICK SETTINGS"
+	settings_heading.add_theme_font_size_override("font_size", 12)
+	settings_heading.add_theme_color_override("font_color", Color(0.30, 0.78, 0.90))
+	column.add_child(settings_heading)
+
 	var graphics_label := Label.new()
 	graphics_label.text = "GRAPHICS QUALITY"
 	column.add_child(graphics_label)
+
 	graphics_option = OptionButton.new()
 	graphics_option.add_item("Low", 0)
 	graphics_option.add_item("Medium", 1)
 	graphics_option.add_item("High", 2)
 	graphics_option.select(_graphics_index(GameSettings.graphics_quality))
+	graphics_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	graphics_option.item_selected.connect(_on_graphics_changed)
 	column.add_child(graphics_option)
+
 	var volume_label := Label.new()
 	volume_label.text = "MASTER VOLUME"
 	column.add_child(volume_label)
+
+	pause_volume_label = Label.new()
+	pause_volume_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	column.add_child(pause_volume_label)
+
 	volume_slider = HSlider.new()
 	volume_slider.min_value = 0.0
 	volume_slider.max_value = 1.0
 	volume_slider.step = 0.05
+	volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	volume_slider.value = GameSettings.master_volume
 	volume_slider.value_changed.connect(_on_volume_changed)
 	column.add_child(volume_slider)
+	_refresh_pause_volume_label()
+
 	var menu_button := Button.new()
 	menu_button.text = "SAVE & RETURN TO MAIN MENU"
-	menu_button.custom_minimum_size.y = 44
+	menu_button.custom_minimum_size.y = 46
 	_style_button(menu_button, false)
 	menu_button.pressed.connect(_return_to_main_menu)
 	column.add_child(menu_button)
+
+	var hint := Label.new()
+	hint.text = "Progress is saved before leaving the operation."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.add_theme_color_override("font_color", Color(0.58, 0.70, 0.78))
+	column.add_child(hint)
+
+func _refresh_pause_summary() -> void:
+	if not is_instance_valid(pause_summary_label):
+		return
+	var operator_name := selected_profile.to_upper()
+	var objective_name := objective_title.text if is_instance_valid(objective_title) else "MISSION IN PROGRESS"
+	var objective_detail := objective_text.text if is_instance_valid(objective_text) else ""
+	pause_summary_label.text = "OPERATOR  •  %s\n%s\n%s" % [operator_name, objective_name, objective_detail]
+
+func _refresh_pause_volume_label() -> void:
+	if is_instance_valid(pause_volume_label):
+		pause_volume_label.text = "%d%%" % roundi(GameSettings.master_volume * 100.0)
 
 func set_selected_profile(profile_id: String) -> void:
 	selected_profile = profile_id
@@ -383,6 +457,8 @@ func pause_game() -> void:
 	is_paused = true
 	get_tree().paused = true
 	pause_overlay.visible = true
+	_refresh_pause_summary()
+	_refresh_pause_volume_label()
 	if is_instance_valid(mobile_controls):
 		mobile_controls.visible = false
 
@@ -410,6 +486,7 @@ func _on_graphics_changed(index: int) -> void:
 
 func _on_volume_changed(value: float) -> void:
 	GameSettings.set_volume(value)
+	_refresh_pause_volume_label()
 
 func _graphics_index(value: String) -> int:
 	return {"low": 0, "medium": 1, "high": 2}.get(value, 2)
