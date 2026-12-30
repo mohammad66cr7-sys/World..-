@@ -8,7 +8,7 @@ extends Node3D
 @onready var npc_manager: Node = $NPCManager
 @onready var companion_manager: Node3D = $CompanionManager
 @onready var vehicle_manager: Node3D = $VehicleManager
-@onready var interactable_manager: Node3D = $InteractableManager
+@onready var interactable_manager: Node = $InteractableManager
 
 var autosave_elapsed := 0.0
 const AUTOSAVE_INTERVAL := 12.0
@@ -20,7 +20,6 @@ func _ready() -> void:
 	npc_manager.prompt_changed.connect(hud.set_interaction_prompt)
 	npc_manager.dialogue_shown.connect(hud.show_npc_dialogue)
 	npc_manager.dialogue_shown.connect(companion_manager.on_dialogue_shown)
-	hud.interact_requested.connect(npc_manager.interact)
 	hud.vehicle_toggle_requested.connect(vehicle_manager.toggle_vehicle)
 	vehicle_manager.prompt_changed.connect(hud.set_vehicle_prompt)
 	vehicle_manager.feedback.connect(hud.set_feedback)
