@@ -56,7 +56,7 @@ namespace IronShadow
             if (!visible) return;
             Styles();
             float w = Mathf.Min(440f, Screen.width - 32f);
-            float h = settingsOpen ? 300f : 440f;
+            float h = settingsOpen ? 300f : 510f;
             Rect panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             GUI.Box(panel, GUIContent.none);
             GUILayout.BeginArea(new Rect(panel.x + 22f, panel.y + 18f, panel.width - 44f, panel.height - 36f));
@@ -107,7 +107,7 @@ namespace IronShadow
                     Time.timeScale = 1f;
                 }
                 if (GUILayout.Button("SETTINGS", button)) settingsOpen = true;
-                GUILayout.Label("ESC  //  PAUSE", body);
+                if (campaign != null) { int level = campaign.GetOperatorUpgrade(campaign.SelectedOperator); GUILayout.Label("OPERATOR UPGRADE  //  RANK " + level + "/5  //  POINTS " + campaign.Data.upgradePoints, body); if (GUILayout.Button("UPGRADE SELECTED OPERATOR", button)) campaign.UpgradeSelectedOperator(); GUILayout.Label("ACHIEVEMENTS  " + campaign.AchievementCount + " / 5", body); } GUILayout.Label("ESC  //  PAUSE", body);
             }
             GUILayout.EndArea();
         }
