@@ -137,8 +137,9 @@ func _create_companion(data: Dictionary) -> Dictionary:
 
 	var torso := MeshInstance3D.new()
 	var torso_mesh := CapsuleMesh.new()
-	torso_mesh.radius = 0.34
-	torso_mesh.height = 1.25
+	var companion_id := str(data["id"])
+	torso_mesh.radius = 0.29 if companion_id == "nova" else (0.38 if companion_id == "rook" else 0.35)
+	torso_mesh.height = 1.15 if companion_id == "nova" else (1.32 if companion_id == "rook" else 1.25)
 	torso.mesh = torso_mesh
 	torso.position.y = 0.95
 	torso.material_override = suit
@@ -164,6 +165,30 @@ func _create_companion(data: Dictionary) -> Dictionary:
 	shoulder_mark.position = Vector3(0.0, 1.27, -0.29)
 	shoulder_mark.material_override = accent
 	visual.add_child(shoulder_mark)
+	if companion_id == "nova":
+		var visor := MeshInstance3D.new()
+		var visor_mesh := BoxMesh.new()
+		visor_mesh.size = Vector3(0.34, 0.09, 0.07)
+		visor.mesh = visor_mesh
+		visor.position = Vector3(0.0, 1.75, -0.20)
+		visor.material_override = accent
+		visual.add_child(visor)
+	elif companion_id == "rook":
+		var support_pack := MeshInstance3D.new()
+		var pack_mesh := BoxMesh.new()
+		pack_mesh.size = Vector3(0.44, 0.58, 0.20)
+		support_pack.mesh = pack_mesh
+		support_pack.position = Vector3(0.0, 1.05, 0.29)
+		support_pack.material_override = accent
+		visual.add_child(support_pack)
+	else:
+		var shoulder_pad := MeshInstance3D.new()
+		var pad_mesh := BoxMesh.new()
+		pad_mesh.size = Vector3(0.58, 0.18, 0.28)
+		shoulder_pad.mesh = pad_mesh
+		shoulder_pad.position = Vector3(0.0, 1.48, 0.0)
+		shoulder_pad.material_override = accent
+		visual.add_child(shoulder_pad)
 
 	var arms: Array[Node3D] = []
 	for side in [-1.0, 1.0]:
