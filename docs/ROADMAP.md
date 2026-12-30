@@ -25,7 +25,8 @@
 
 ## Milestone 3 — Campaign systems
 - [x] Improved procedural player idle, walk/run, and airborne movement animation
-- [ ] Character-specific models, equipment, voices, and abilities
+- [x] Character-specific procedural silhouettes, armour profiles, visors, backpacks and utility details
+- [ ] Character-specific voices and gameplay abilities
 - [x] Mission story briefings, character dialogue and saved narrative response choices
 - [ ] Multi-scene branching dialogue and story cinematics
 - [x] Mission-specific NPCs, proximity interaction, dialogue prompts and mobile interaction button
