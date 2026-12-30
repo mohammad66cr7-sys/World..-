@@ -26,7 +26,9 @@ func _create_materials() -> void:
 	var palette := {
 		"training_sector": [Color(0.34, 0.38, 0.40), Color(0.14, 0.19, 0.23), Color(0.10, 0.34, 0.43), Color(0.16, 0.18, 0.20), Color(0.42, 0.43, 0.40), Color(0.18, 0.62, 0.78)],
 		"drone_sweep": [Color(0.31, 0.34, 0.35), Color(0.12, 0.15, 0.17), Color(0.26, 0.35, 0.39), Color(0.12, 0.13, 0.14), Color(0.36, 0.37, 0.35), Color(0.80, 0.52, 0.20)],
-		"evac_route": [Color(0.40, 0.35, 0.31), Color(0.18, 0.15, 0.14), Color(0.34, 0.28, 0.20), Color(0.13, 0.12, 0.11), Color(0.48, 0.43, 0.36), Color(0.28, 0.68, 0.48)]
+		"evac_route": [Color(0.40, 0.35, 0.31), Color(0.18, 0.15, 0.14), Color(0.34, 0.28, 0.20), Color(0.13, 0.12, 0.11), Color(0.48, 0.43, 0.36), Color(0.28, 0.68, 0.48)],
+		"power_grid": [Color(0.27, 0.34, 0.38), Color(0.09, 0.14, 0.19), Color(0.18, 0.38, 0.48), Color(0.10, 0.12, 0.15), Color(0.35, 0.39, 0.41), Color(0.35, 0.78, 0.92)],
+		"safe_passage": [Color(0.38, 0.40, 0.35), Color(0.14, 0.18, 0.16), Color(0.30, 0.40, 0.32), Color(0.12, 0.14, 0.13), Color(0.48, 0.48, 0.40), Color(0.42, 0.78, 0.48)]
 	}
 	var colors: Array = palette.get(mission_id, palette["training_sector"])
 	concrete_material = _material(colors[0])
@@ -59,6 +61,10 @@ func _create_buildings() -> void:
 		heights = [12.0, 7.0, 14.0, 9.0]
 	elif mission_id == "evac_route":
 		heights = [6.0, 9.0, 7.0, 10.0]
+	elif mission_id == "power_grid":
+		heights = [14.0, 12.0, 10.0, 15.0]
+	elif mission_id == "safe_passage":
+		heights = [7.0, 8.0, 6.0, 9.0]
 	for side in [-1.0, 1.0]:
 		for index in range(4):
 			var height: float = heights[index]
@@ -173,6 +179,19 @@ func _create_mission_landmarks() -> void:
 			_add_sign("COMMUNITY MEETING POINT", Vector3(0, 4.0, -12.0))
 			for index in range(4):
 				_add_box_visual("GuideLight_%d" % index, Vector3(-4.5 + float(index) * 3.0, 0.35, -19.0), Vector3(0.35, 0.7, 0.35), accent_material)
+		"power_grid":
+			_add_box_visual("PowerStationBase", Vector3(0, 0.6, -23.0), Vector3(8.0, 1.2, 5.0), dark_material)
+			_add_box_visual("PowerStationCore", Vector3(0, 2.2, -23.0), Vector3(3.0, 2.0, 2.0), accent_material)
+			_add_sign("MUNICIPAL POWER CONTROL", Vector3(0, 4.0, -23.0))
+			for index in range(4):
+				_add_box_visual("PowerRouteBeacon_%d" % index, Vector3(-4.0 + float(index) * 2.6, 0.55, -8.0 - float(index) * 3.0), Vector3(0.32, 1.1, 0.32), accent_material)
+		"safe_passage":
+			_add_box_visual("SafeRouteArchLeft", Vector3(-4.0, 1.7, -25.0), Vector3(0.4, 3.4, 0.4), accent_material)
+			_add_box_visual("SafeRouteArchRight", Vector3(4.0, 1.7, -25.0), Vector3(0.4, 3.4, 0.4), accent_material)
+			_add_box_visual("SafeRouteArchTop", Vector3(0, 3.4, -25.0), Vector3(8.4, 0.4, 0.4), accent_material)
+			_add_sign("SAFE COMMUNITY POINT", Vector3(0, 4.0, -25.0))
+			for index in range(5):
+				_add_box_visual("SafeGuideLight_%d" % index, Vector3(-4.5 + float(index) * 2.2, 0.45, -12.0 - float(index) * 2.5), Vector3(0.38, 0.9, 0.38), accent_material)
 
 func _add_sign(text_value: String, sign_position: Vector3) -> void:
 	var sign := Label3D.new()
