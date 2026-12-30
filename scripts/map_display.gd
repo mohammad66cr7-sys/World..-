@@ -36,8 +36,8 @@ func _draw() -> void:
 	draw_rect(map_rect, Color(0.055, 0.105, 0.125, 1.0), true)
 	var road_width := map_size * 0.055
 	for fraction in [0.25, 0.5, 0.75]:
-		var road_x := map_rect.position.x + map_rect.size.x * fraction
-		var road_z := map_rect.position.y + map_rect.size.y * fraction
+		var road_x: float = map_rect.position.x + map_rect.size.x * float(fraction)
+		var road_z: float = map_rect.position.y + map_rect.size.y * float(fraction)
 		draw_rect(Rect2(Vector2(road_x - road_width * 0.5, map_rect.position.y), Vector2(road_width, map_size)), Color(0.16, 0.22, 0.24), true)
 		draw_rect(Rect2(Vector2(map_rect.position.x, road_z - road_width * 0.5), Vector2(map_size, road_width)), Color(0.16, 0.22, 0.24), true)
 	for x_index in range(4):
@@ -48,8 +48,8 @@ func _draw() -> void:
 			draw_rect(cell, Color(0.09, 0.16, 0.17), true)
 			draw_rect(cell, Color(0.22, 0.34, 0.34), false, 1.0)
 	for fraction in [0.25, 0.5, 0.75]:
-		var line_x := map_rect.position.x + map_size * fraction
-		var line_z := map_rect.position.y + map_size * fraction
+		var line_x: float = map_rect.position.x + map_size * float(fraction)
+		var line_z: float = map_rect.position.y + map_size * float(fraction)
 		draw_line(Vector2(line_x, map_rect.position.y), Vector2(line_x, map_rect.end.y), Color(0.34, 0.43, 0.42, 0.45), 1.0)
 		draw_line(Vector2(map_rect.position.x, line_z), Vector2(map_rect.end.x, line_z), Color(0.34, 0.43, 0.42, 0.45), 1.0)
 	var route_start := _world_to_map(player_position, map_rect)
