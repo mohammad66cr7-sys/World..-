@@ -18,9 +18,12 @@ var current_interaction_prompt := ""
 
 var autosave_elapsed := 0.0
 var radar_elapsed := 0.0
+var mission_report_shown := false
+var mission_start_xp := 0
 const AUTOSAVE_INTERVAL := 12.0
 
 func _ready() -> void:
+	mission_start_xp = Progression.experience
 	mission_director.objective_changed.connect(hud.set_objective)
 	mission_director.mission_completed.connect(_on_mission_completed)
 	mission_director.challenge_status_changed.connect(hud.set_challenge_status)
@@ -164,6 +167,22 @@ func _on_mission_completed(summary: String) -> void:
 		Progression.add_experience(reward)
 	hud.set_feedback("MISSION COMPLETE • +%d XP" % reward)
 	_save_progress()
+	_show_mission_report(summary, reward)
+
+func _show_mission_report(summary: String, mission_reward: int) -> void:
+	if mission_report_shown:
+		return
+	mission_report_shown = true
+	var elapsed := int(mission_director.mission_elapsed)
+	var minutes := int(elapsed / 60)
+	var seconds := elapsed % 60
+	var collectibles_found := collectible_manager.completed_ids.size()
+	var activities_done := side_activity_manager.completed_ids.size()
+	var challenge_text := "COMPLETED" if mission_director.challenge_resolved and elapsed <= mission_director._get_time_limit() else "NOT COMPLETED"
+	var earned_total := mission_reward + (GameSettings.get_time_challenge_bonus() if challenge_text == "COMPLETED" else 0)
+	var rating := "S" if collectibles_found >= 3 and activities_done >= 2 and challenge_text == "COMPLETED" else ("A" if challenge_text == "COMPLETED" or collectibles_found + activities_done >= 3 else "B")
+	var details := "MISSION TIME  %02d:%02d\\nDIFFICULTY  %s\\nMISSION XP  +%d\\nHIDDEN ITEMS  %d/3\\nOPTIONAL ACTIVITIES  %d\\nTIME CHALLENGE  %s\\nTOTAL MISSION XP  +%d\\n\\nFINAL RANK  %s" % [minutes, seconds, GameSettings.get_difficulty_name(), mission_reward, collectibles_found, activities_done, challenge_text, earned_total, rating]
+	hud.show_mission_report(summary, details)
 
 func _save_progress() -> void:
 	if is_instance_valid(player) and is_instance_valid(mission_director):
