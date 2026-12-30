@@ -35,7 +35,8 @@
 - [x] Procedural companion idle, walking and running animation with smooth turns
 - [x] Companions briefly pause and acknowledge the player during NPC dialogue
 - [ ] Expanded NPC behaviors and encounter variety
-- [ ] Cosmetic unlocks and expanded save slots
+- [x] Operator outfit colour presets, level-based cosmetic unlocks and persistent selections
+- [ ] Expanded save slots
 
 ## Milestone 4 — Content and polish
 - [x] Add POWER GRID and SAFE PASSAGE campaign chapters with briefings, NPCs and district landmarks
