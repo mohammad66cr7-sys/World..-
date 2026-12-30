@@ -142,3 +142,11 @@ func get_activated_count() -> int:
 		if bool(record["activated"]):
 			total += 1
 	return total
+
+func get_map_positions() -> Array[Vector3]:
+	var positions: Array[Vector3] = []
+	for record in panels:
+		if not bool(record["activated"]):
+			var panel := record["node"] as Node3D
+			positions.append(panel.global_position)
+	return positions
