@@ -24,6 +24,8 @@ var story_mission_id := "training_sector"
 var character_buttons: Dictionary = {}
 var upgrade_labels: Dictionary = {}
 var mission_buttons: Dictionary = {}
+var mission_status_labels: Dictionary = {}
+var mission_brief_labels: Dictionary = {}
 
 func _ready() -> void:
 	AudioManager.play_menu_music()
@@ -388,15 +390,50 @@ func _show_cosmetics() -> void:
 func _build_missions() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
+	column.custom_minimum_size.x = minf(520.0, get_viewport_rect().size.x - 48.0)
 	missions_panel.add_child(column)
 	_add_label(column, "CAMPAIGN MISSION BOARD")
+	var progress_label := Label.new()
+	progress_label.name = "CampaignProgress"
+	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(progress_label)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 300)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
+	var cards_column := VBoxContainer.new()
+	cards_column.add_theme_constant_override("separation", 9)
+	cards_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(cards_column)
 	for mission in Campaign.MISSIONS:
-		var button := Button.new()
-		button.custom_minimum_size.y = 52
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_launch_mission.bind(mission["id"]))
-		column.add_child(button)
-		mission_buttons[mission["id"]] = button
+		var mission_id := str(mission["id"])
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cards_column.add_child(card)
+		var card_content := VBoxContainer.new()
+		card_content.add_theme_constant_override("separation", 5)
+		card.add_child(card_content)
+		var heading := Label.new()
+		heading.text = str(mission["title"])
+		heading.add_theme_font_size_override("font_size", 16)
+		heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card_content.add_child(heading)
+		var status := Label.new()
+		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card_content.add_child(status)
+		mission_status_labels[mission_id] = status
+		var brief := Label.new()
+		brief.text = str(mission["brief"])
+		brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card_content.add_child(brief)
+		mission_brief_labels[mission_id] = brief
+		var action := Button.new()
+		action.custom_minimum_size.y = 42
+		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		action.pressed.connect(_launch_mission.bind(mission_id))
+		card_content.add_child(action)
+		mission_buttons[mission_id] = action
 	_add_back_button(column)
 	_refresh_missions()
 
@@ -496,14 +533,20 @@ func _continue_from_story() -> void:
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 func _refresh_missions() -> void:
+	var completed_count := Campaign.completed_ids.size()
+	var progress := missions_panel.get_child(0).get_node_or_null("CampaignProgress") as Label
+	if progress != null:
+		progress.text = "CAMPAIGN PROGRESS  •  %d / %d COMPLETED" % [completed_count, Campaign.MISSIONS.size()]
 	for mission in Campaign.MISSIONS:
-		var id: String = mission["id"]
-		var button: Button = mission_buttons[id]
+		var id := str(mission["id"])
+		var button := mission_buttons[id] as Button
+		var status_label := mission_status_labels[id] as Label
 		var unlocked := Campaign.is_unlocked(id)
 		var done := Campaign.completed_ids.has(id)
 		button.disabled = not unlocked
 		var status := "COMPLETED" if done else ("AVAILABLE" if unlocked else "LOCKED")
-		button.text = "%s  •  %s  •  %d XP" % [mission["title"], status, mission["reward"]]
+		status_label.text = "%s  •  REWARD: %d XP" % [status, int(mission["reward"])]
+		button.text = "REPLAY MISSION" if done else ("START MISSION" if unlocked else "LOCKED")
 
 func _refresh_upgrades() -> void:
 	if not is_instance_valid(upgrades_panel):
