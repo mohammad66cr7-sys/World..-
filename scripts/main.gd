@@ -13,6 +13,9 @@ func _ready() -> void:
 	mission_director.mission_completed.connect(_on_mission_completed)
 	extraction_zone.body_entered.connect(_on_extraction_zone_body_entered)
 	hud.connect("character_selected", Callable(player, "apply_character"))
+	hud.connect("training_pulse_requested", Callable(player, "use_training_pulse"))
+	player.shield_changed.connect(hud.set_shield)
+	player.pulse_feedback.connect(hud.set_feedback)
 
 	if GameProgress.has_progress:
 		player.global_position = GameProgress.checkpoint_position
@@ -23,6 +26,7 @@ func _ready() -> void:
 	player.apply_character(GameSettings.selected_character)
 	player.apply_difficulty(GameSettings.difficulty)
 	hud.set_selected_profile(GameSettings.selected_character)
+	hud.set_shield(player.shield)
 
 	if GameProgress.has_progress:
 		mission_director.restore_completed(GameProgress.objective_completed)
