@@ -8,6 +8,8 @@ namespace IronShadow
         [SerializeField] private bool destination;
         private bool activated;
 
+        public void Configure(bool isDestination) => destination = isDestination;
+
         private void Reset()
         {
             var trigger = GetComponent<Collider>();
