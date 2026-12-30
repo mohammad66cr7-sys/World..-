@@ -33,6 +33,18 @@ func apply_character(profile_id: String) -> void:
 	selected_character = profile_id
 	body_mesh.apply_profile(profile_id)
 
+func apply_difficulty(level: String) -> void:
+	match level:
+		"easy":
+			move_speed = 5.8
+			run_speed = 7.6
+		"hard":
+			move_speed = 4.8
+			run_speed = 6.5
+		_:
+			move_speed = 5.2
+			run_speed = 7.0
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_look_by(event.relative * look_sensitivity)
