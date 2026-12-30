@@ -12,15 +12,18 @@
 - [x] Procedural compact city block
 - [x] Reusable procedural character placeholder and motion animation foundation
 - [x] Three selectable character profiles with shared movement/animation controller
-- [x] Character selector buttons and keyboard shortcuts
+- [x] Main menu and operator selection
+- [x] Settings for difficulty, graphics quality, and master volume
+- [x] Local settings persistence
 - [ ] Replace prototype geometry with original detailed art assets
 - [ ] Imported rigged character and polished animation state machine
-- [ ] Objective/checkpoint expansion, non-graphic arcade encounter, pause/settings
+- [ ] Objective/checkpoint expansion, encounters, pause/settings polish
 
 ## Milestone 3 — Campaign systems
 - [ ] Character-specific models, equipment, voices, and abilities
 - [ ] Mission progression and branching dialogue
-- [ ] Difficulty selection, upgrades and cosmetic menus
+- [ ] Enemy AI and difficulty balancing
+- [ ] Upgrade and cosmetic menus
 - [ ] Save/load system
 
 ## Milestone 4 — Content and polish
