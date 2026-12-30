@@ -2,6 +2,11 @@ extends Node
 
 signal objective_changed(title: String, description: String)
 signal mission_completed(summary: String)
+signal challenge_status_changed(remaining_seconds: int, time_limit: int, active: bool)
+signal challenge_completed(success: bool, reward: int)
+
+const CHALLENGE_LIMITS := {"training_sector": 180, "drone_sweep": 300, "evac_route": 240, "power_grid": 360, "safe_passage": 300}
+const CHALLENGE_BONUS_XP := 75
 
 var current_mission_id := "training_sector"
 var current_objective := ""
@@ -12,13 +17,29 @@ var drones_disabled := 0
 var control_panels_required := 3
 var control_panels_activated := 0
 var extraction_reached := false
+var mission_elapsed := 0.0
+var challenge_active := true
+var challenge_resolved := false
 
 func _ready() -> void:
 	start_mission(Campaign.selected_mission)
 
+func _process(delta: float) -> void:
+	if completed or not challenge_active or challenge_resolved:
+		return
+	mission_elapsed += delta
+	var limit := int(CHALLENGE_LIMITS.get(current_mission_id, 240))
+	challenge_status_changed.emit(maxi(0, limit - int(mission_elapsed)), limit, true)
+	if mission_elapsed >= float(limit):
+		challenge_active = false
+		challenge_status_changed.emit(0, limit, false)
+
 func start_mission(mission_id: String) -> void:
 	current_mission_id = mission_id
 	completed = false
+	mission_elapsed = 0.0
+	challenge_active = true
+	challenge_resolved = false
 	drones_disabled = 0
 	control_panels_activated = 0
 	extraction_reached = false
@@ -69,7 +90,10 @@ func register_panel_activated(_panel_id: String, _detail: String) -> void:
 
 func restore_completed(value: bool) -> void:
 	completed = value
+	challenge_active = not value
+	challenge_resolved = value
 	_emit_current_objective()
+	challenge_status_changed.emit(0, int(CHALLENGE_LIMITS.get(current_mission_id, 240)), not value)
 
 func complete_at_extraction() -> void:
 	if completed:
@@ -80,6 +104,12 @@ func complete_at_extraction() -> void:
 	if current_mission_id == "power_grid" and control_panels_activated < control_panels_required:
 		objective_changed.emit("Control panels: %d/%d" % [control_panels_activated, control_panels_required], "Verify all three municipal control panels before extraction.")
 		return
+	var limit := int(CHALLENGE_LIMITS.get(current_mission_id, 240))
+	var challenge_success := challenge_active and not challenge_resolved and mission_elapsed <= float(limit)
+	challenge_resolved = true
+	challenge_active = false
 	completed = true
+	challenge_status_changed.emit(maxi(0, limit - int(mission_elapsed)), limit, false)
+	challenge_completed.emit(challenge_success, CHALLENGE_BONUS_XP if challenge_success else 0)
 	_emit_current_objective()
 	mission_completed.emit(Campaign.get_mission(current_mission_id)["title"])
