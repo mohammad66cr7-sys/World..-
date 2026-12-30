@@ -9,6 +9,9 @@ extends Node3D
 @onready var companion_manager: Node3D = $CompanionManager
 @onready var vehicle_manager: Node3D = $VehicleManager
 @onready var interactable_manager: Node = $InteractableManager
+@onready var side_activity_manager: Node = $SideActivityManager
+
+var current_interaction_prompt := ""
 
 var autosave_elapsed := 0.0
 const AUTOSAVE_INTERVAL := 12.0
@@ -17,14 +20,13 @@ func _ready() -> void:
 	mission_director.objective_changed.connect(hud.set_objective)
 	mission_director.mission_completed.connect(_on_mission_completed)
 	extraction_zone.body_entered.connect(_on_extraction_zone_body_entered)
-	npc_manager.prompt_changed.connect(hud.set_interaction_prompt)
 	npc_manager.dialogue_shown.connect(hud.show_npc_dialogue)
 	npc_manager.dialogue_shown.connect(companion_manager.on_dialogue_shown)
 	hud.vehicle_toggle_requested.connect(vehicle_manager.toggle_vehicle)
 	vehicle_manager.prompt_changed.connect(hud.set_vehicle_prompt)
 	vehicle_manager.feedback.connect(hud.set_feedback)
-	interactable_manager.prompt_changed.connect(hud.set_interaction_prompt)
 	interactable_manager.panel_activated.connect(_on_panel_activated)
+	side_activity_manager.activity_completed.connect(_on_side_activity_completed)
 	player.interaction_requested.connect(_on_interaction_requested)
 	hud.interact_requested.connect(_on_interaction_requested)
 	hud.connect("character_selected", Callable(player, "apply_character"))
@@ -65,16 +67,42 @@ func _ready() -> void:
 		sun.shadow_enabled = GameSettings.graphics_quality == "high"
 
 func _process(delta: float) -> void:
+	_update_interaction_prompt()
 	autosave_elapsed += delta
 	if autosave_elapsed >= AUTOSAVE_INTERVAL and not get_tree().paused:
 		autosave_elapsed = 0.0
 		_save_progress()
 
+func _update_interaction_prompt() -> void:
+	var prompt := ""
+	if interactable_manager.has_nearby_panel():
+		prompt = "USE PANEL"
+	elif side_activity_manager.has_nearby_activity():
+		prompt = "OPTIONAL ACTIVITY"
+	elif npc_manager.has_nearby_npc():
+		prompt = "TALK"
+	if prompt != current_interaction_prompt:
+		current_interaction_prompt = prompt
+		if prompt == "":
+			hud.set_interaction_prompt("", false)
+		elif interactable_manager.has_nearby_panel():
+			hud.set_interaction_prompt("USE PANEL", true)
+		elif side_activity_manager.has_nearby_activity():
+			hud.set_interaction_prompt("OPTIONAL ACTIVITY", true)
+		else:
+			hud.set_interaction_prompt("TALK", true)
+
 func _on_interaction_requested() -> void:
 	if interactable_manager.has_nearby_panel():
 		interactable_manager.interact()
+	elif side_activity_manager.has_nearby_activity():
+		side_activity_manager.interact()
 	else:
 		npc_manager.interact()
+
+func _on_side_activity_completed(_activity_id: String, title: String, reward: int) -> void:
+	Progression.add_experience(reward)
+	hud.set_feedback("SIDE ACTIVITY COMPLETE • %s • +%d XP" % [title, reward])
 
 func _on_panel_activated(panel_id: String, detail: String) -> void:
 	mission_director.register_panel_activated(panel_id, detail)
