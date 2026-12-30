@@ -43,3 +43,21 @@ The following cannot be confirmed from source inspection alone:
 ## Stage 5 conclusion
 
 Static review of the five mission routes and save-system wiring is complete. Stage 5 is NOT runtime-verified. The mission sub-progress persistence gap above remains open and should be fixed before final release validation. No APK was created.
+
+
+## Follow-up correction — mission sub-progress persistence
+
+A source change has now been committed to address the gap identified above:
+- MissionDirector exposes a mission progress snapshot and restores the matching mission's drone count, panel count, elapsed challenge time, challenge-active/resolved state, and completion state.
+- GameProgress stores this mission snapshot in the main checkpoint file.
+- SaveSlots includes the snapshot in each manual/auto slot and restores it on load.
+- The gameplay scene restores the mission snapshot when continuing the same mission; older saves without a snapshot fall back to the legacy completion flag.
+
+Commits:
+- MissionDirector: d07c2489b4f18f9ce94593f47f5847f51b60cb49
+- GameProgress: 01bdbd4e70857944cbc4e51c67ef91ca6fa44209
+- SaveSlots: 2de00a1c7fc86611f89a63d5c9c1ef20efc40900
+- Main integration: 123cea0f10fc43e23ea7385d5f6cc54716700744
+- Restore-state compatibility correction: bf77e90c76cfe459858d8fbe9b2485a2fa0421c2
+
+The correction is source-level only and has been fetched back from GitHub to verify the new snapshot/restore hooks. Godot parsing, runtime save/load round trips, and device tests are still outstanding; this does not count as a runtime test.
