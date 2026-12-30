@@ -31,6 +31,8 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Three randomly selected optional civic activities per mission, including supply checks, public notices, street-light reports and help-point checks
 - Optional activity completion grants 35 XP and persists separately for each campaign mission
 - Shared interaction priority for mission panels, optional activities and nearby NPCs
+- Compact live mission radar showing player position, extraction destination, nearby NPCs, uncollected discoveries and pending control panels
+- Radar refreshes smoothly during gameplay and clamps off-screen markers to its circular edge
 - Three hidden collectible discoveries per mission, with glowing procedural objects, proximity collection and persistent per-mission completion\n- Each hidden discovery grants 25 XP and displays a found-state marker\n- Shared interaction routing prioritizes mission panels, hidden collectibles, optional activities and nearby NPCs\n- Timed city events with temporary district power fluctuations, sequential public route guidance and weather advisories
 - Procedural service beacons and warning lights provide visible feedback while each event is active
 - City events automatically restore normal lighting and visuals when their short event window ends
