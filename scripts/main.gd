@@ -76,7 +76,8 @@ func _on_interaction_requested() -> void:
 	else:
 		npc_manager.interact()
 
-func _on_panel_activated(_panel_id: String, detail: String) -> void:
+func _on_panel_activated(panel_id: String, detail: String) -> void:
+	mission_director.register_panel_activated(panel_id, detail)
 	hud.set_feedback("PANEL VERIFIED • " + detail)
 
 func _on_drone_disabled() -> void:
