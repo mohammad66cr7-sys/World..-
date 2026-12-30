@@ -78,3 +78,4 @@ No intermediate APKs will be produced. The Android APK is reserved for the final
 - Responsive in-game HUD layout with compact-screen repositioning, consistent dark translucent panels, cyan-accented controls, clearer objective/status typography and animated feedback messages
 - Main menu visual refresh with a consistent dark navy and cyan-accented theme, styled panel surfaces and interactive button states, plus compact-screen sizing
 - Mission select board redesigned with scrollable mission cards, campaign completion progress, per-mission briefing text, status, XP rewards and start/replay actions
+- Settings screen reorganized into scrollable difficulty, graphics and audio cards with contextual descriptions and a live master-volume percentage
