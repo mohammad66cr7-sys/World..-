@@ -10,26 +10,24 @@
 
 ## Milestone 2 — Vertical slice
 - [x] Procedural compact city block
-- [x] Reusable procedural character placeholder and motion animation foundation
-- [x] Three selectable character profiles with shared movement/animation controller
-- [x] Main menu and operator selection
-- [x] Settings for difficulty, graphics quality, and master volume
-- [x] Local settings persistence
-- [x] In-game pause overlay, resume and return-to-main-menu flow
-- [x] Quick graphics and volume controls in pause menu
-- [x] HUD operator identity display
-- [x] New game / continue menu flow
+- [x] Procedural character placeholder and motion animation foundation
+- [x] Three selectable character profiles
+- [x] Main menu, settings and pause menu
 - [x] Local campaign save, checkpoint position, and objective-state persistence
 - [x] Periodic autosave and save-on-objective-completion
+- [x] Training drone encounter prototype
+- [x] Basic drone awareness and approach behavior
+- [x] Abstract training pulse interaction and drone deactivation
+- [x] Player shield meter and checkpoint recovery
+- [x] On-screen training pulse button
+- [ ] Godot editor/runtime validation of encounter and mobile UI
 - [ ] Replace prototype geometry with original detailed art assets
 - [ ] Imported rigged character and polished animation state machine
-- [ ] Objective/checkpoint expansion, encounters, pause/settings polish
-- [ ] Godot editor/runtime validation of save/load and mobile UI
 
 ## Milestone 3 — Campaign systems
 - [ ] Character-specific models, equipment, voices, and abilities
 - [ ] Mission progression and branching dialogue
-- [ ] Enemy AI and difficulty balancing
+- [ ] Expanded NPC behaviors and encounter variety
 - [ ] Upgrade and cosmetic menus
 - [ ] Expanded checkpoint and save-slot system
 
