@@ -125,11 +125,13 @@ func _on_interaction_requested() -> void:
 	else:
 		npc_manager.interact()
 
-func _on_side_activity_completed(_activity_id: String, title: String, reward: int) -> void:
+func _on_side_activity_completed(activity_id: String, title: String, reward: int) -> void:
+	AchievementManager.record_activity(Campaign.selected_mission, activity_id)
 	Progression.add_experience(reward)
 	hud.set_feedback("SIDE ACTIVITY COMPLETE • %s • +%d XP" % [title, reward])
 
-func _on_collectible_completed(_item_id: String, title: String, reward: int) -> void:
+func _on_collectible_completed(item_id: String, title: String, reward: int) -> void:
+	AchievementManager.record_collectible(Campaign.selected_mission, item_id)
 	Progression.add_experience(reward)
 	hud.set_feedback("SECRET FOUND • %s • +%d XP" % [title, reward])
 
@@ -152,6 +154,7 @@ func _on_extraction_zone_body_entered(body: Node3D) -> void:
 		_save_progress()
 
 func _on_challenge_completed(success: bool, reward: int) -> void:
+	AchievementManager.record_time_challenge(success)
 	if success and reward > 0:
 		Progression.add_experience(reward)
 		hud.set_feedback("TIME CHALLENGE COMPLETE • BONUS +%d XP" % reward)
@@ -164,6 +167,7 @@ func _on_mission_completed(summary: String) -> void:
 	if reward > 0:
 		Progression.add_experience(reward)
 	hud.set_feedback("MISSION COMPLETE • +%d XP" % reward)
+	AchievementManager.record_mission_completed()
 	_save_progress()
 	_show_mission_report(summary, reward)
 
@@ -179,6 +183,7 @@ func _show_mission_report(summary: String, mission_reward: int) -> void:
 	var challenge_text := "COMPLETED" if mission_director.challenge_resolved and elapsed <= mission_director._get_time_limit() else "NOT COMPLETED"
 	var earned_total := mission_reward + (GameSettings.get_time_challenge_bonus() if challenge_text == "COMPLETED" else 0)
 	var rating := "S" if collectibles_found >= 3 and activities_done >= 2 and challenge_text == "COMPLETED" else ("A" if challenge_text == "COMPLETED" or collectibles_found + activities_done >= 3 else "B")
+	AchievementManager.record_s_rank(rating)
 	var details := "MISSION TIME  %02d:%02d\nDIFFICULTY  %s\nMISSION XP  +%d\nHIDDEN ITEMS  %d/3\nOPTIONAL ACTIVITIES  %d\nTIME CHALLENGE  %s\nTOTAL MISSION XP  +%d\n\nFINAL RANK  %s" % [minutes, seconds, GameSettings.get_difficulty_name(), mission_reward, collectibles_found, activities_done, challenge_text, earned_total, rating]
 	hud.show_mission_report(summary, details)
 
