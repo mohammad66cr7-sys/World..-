@@ -77,3 +77,11 @@ Source inventory and dependency review completed. The project is not yet release
 - Refined the directional light shadow bias, normal bias, and maximum shadow distance to improve shadow stability while keeping the existing single directional light.
 - Re-fetched the scene and verified each changed property. Existing mission-specific environment and weather controller remain intact.
 - This is a static scene-file review only; Godot rendering and device performance have not yet been tested. No APK was built.
+
+
+## Stage 3 — lightweight street-detail pass (2026-12-30)
+
+- Added four low-profile drainage grates with narrow inset slots and four pedestrian bollards with mission-accent bands in `scripts/city_block.gd`.
+- Reused existing material helpers and mission accent materials; no external textures, additional lights, or physics bodies were introduced.
+- Preserved the five mission palettes and existing city layout. Re-fetched the file and verified all four detail marker patterns.
+- Static source verification only. Scene rendering, collision/clearance, and mobile performance still require Godot/device testing. No APK was built.
