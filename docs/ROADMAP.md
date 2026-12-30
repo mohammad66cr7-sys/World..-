@@ -22,6 +22,8 @@
 - [x] Five separate mission map scenes with unique road layouts, building placement, landmark structures and district dressing
 - [ ] Expand each mission map with unique traversal routes, encounter beats and authored set pieces
 - [x] Expanded procedural street dressing, street-facing facade windows, lamp posts, crosswalks, road-edge markers and benches
+- [x] Add enterable ground-floor interiors with open doorways, walkable rooms, collision and basic furnishings
+- [x] Add readable city information terminals inside buildings with proximity interaction
 - [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
