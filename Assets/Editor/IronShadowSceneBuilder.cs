@@ -65,9 +65,7 @@ namespace IronShadow.Editor
             var trigger = marker.GetComponent<Collider>();
             trigger.isTrigger = true;
             var script = marker.AddComponent<IronShadow.MissionMarker>();
-            var field = typeof(IronShadow.MissionMarker).GetField("destination",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            if (field != null) field.SetValue(script, destination);
+            script.Configure(destination);
         }
     }
 }
