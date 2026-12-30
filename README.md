@@ -37,6 +37,9 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Extraction remains locked until all three POWER GRID panels are checked
 - Training drones only appear in the signal-sweep mission
 - Three distinct procedural operator silhouettes: KAI's reinforced armour, NOVA's lightweight recon visor/comms kit, and ROOK's support pack and utility pouches
+- Operator appearance menu with four outfit colour presets for each of the three characters
+- Cosmetic outfit unlocks at operator levels 1, 3, 6 and 10, with locked presets showing their required level
+- Selected outfit presets are saved locally and applied to the procedural player character
 - Procedural player animation with smoother idle breathing, walking/running gait, arm and leg swings, body lean, and airborne pose transitions
 - Android touch joystick, swipe-to-look, jump and camera buttons
 
