@@ -48,6 +48,7 @@
 - [x] Three mission-specific hidden collectibles with XP rewards and persistent discovery state
 - [x] Live circular mission radar with player, destination, NPC, collectible and control-panel markers
 - [x] Toggleable full-screen city map with live mission markers and keyboard/touch controls
+- [x] Live destination route line, intermediate map dots and five 3D ground route beacons
 - [ ] Additional missions and environments
 - [x] Mission-aware dynamic weather cycle with clear, cloudy, rain and fog phases
 - [x] Continuous day/night cycle with dawn, daylight, sunset and night transitions
