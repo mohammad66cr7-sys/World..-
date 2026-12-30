@@ -698,7 +698,7 @@ func _select_character(profile_id: String) -> void:
 func _update_character_buttons() -> void:
 	for profile_id in character_buttons:
 		var button: Button = character_buttons[profile_id]
-		var is_selected := profile_id == selected_character
+		var is_selected: bool = profile_id == selected_character
 		button.disabled = is_selected
 		button.text = "SELECTED" if is_selected else "SELECT OPERATOR"
 		var status: Label = character_status_labels[profile_id]
