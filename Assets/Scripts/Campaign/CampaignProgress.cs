@@ -19,6 +19,7 @@ namespace IronShadow
     {
         public CampaignSaveData Data { get; private set; } = new CampaignSaveData();
         private const string SaveKey = "iron_shadow_campaign_v2";
+        private const string LegacySaveKey = "iron_shadow_campaign_v1";
         public event Action ProgressUpdated;
         private void Awake() => Load();
 
@@ -108,9 +109,10 @@ namespace IronShadow
 
         public void Load()
         {
-            if (PlayerPrefs.HasKey(SaveKey))
-                Data = JsonUtility.FromJson<CampaignSaveData>(PlayerPrefs.GetString(SaveKey)) ?? new CampaignSaveData();
+            string savedJson = PlayerPrefs.HasKey(SaveKey) ? PlayerPrefs.GetString(SaveKey) : (PlayerPrefs.HasKey(LegacySaveKey) ? PlayerPrefs.GetString(LegacySaveKey) : null);
+            if (!string.IsNullOrEmpty(savedJson)) Data = JsonUtility.FromJson<CampaignSaveData>(savedJson) ?? new CampaignSaveData();
             EnsureArrays();
+            Save();
             Data.selectedMission = Mathf.Clamp(Data.selectedMission, 0, MissionCatalog.All.Length - 1);
         }
     }
