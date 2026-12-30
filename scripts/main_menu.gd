@@ -22,6 +22,7 @@ var upgrade_labels: Dictionary = {}
 var mission_buttons: Dictionary = {}
 
 func _ready() -> void:
+	AudioManager.play_menu_music()
 	selected_character = GameSettings.selected_character
 	_build_interface()
 
@@ -400,6 +401,7 @@ func _continue_from_story() -> void:
 	GameProgress.clear_progress()
 	GameSettings.selected_character = selected_character
 	GameSettings.save_settings()
+	AudioManager.play_ui()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 func _refresh_missions() -> void:
