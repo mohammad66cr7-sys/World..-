@@ -13,19 +13,25 @@ extends CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var first_person := false
 var look_pitch := 0.0
+var mobile_move := Vector2.ZERO
+var mobile_controls: Control
 
 func _ready() -> void:
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    if not OS.has_feature("mobile"):
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _apply_camera_mode()
+    mobile_controls = get_tree().get_first_node_in_group("mobile_controls") as Control
+    if mobile_controls:
+        mobile_controls.movement_changed.connect(_on_mobile_movement)
+        mobile_controls.look_changed.connect(_on_mobile_look)
+        mobile_controls.jump_requested.connect(_on_mobile_jump)
+        mobile_controls.camera_toggle_requested.connect(_on_camera_toggle)
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        rotate_y(-event.relative.x * look_sensitivity)
-        look_pitch = clampf(look_pitch - event.relative.y * look_sensitivity, -1.1, 1.1)
-        camera_pivot.rotation.x = look_pitch
+        _look_by(event.relative * look_sensitivity)
     elif event.is_action_pressed("camera_toggle"):
-        first_person = not first_person
-        _apply_camera_mode()
+        _on_camera_toggle()
     elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -36,6 +42,8 @@ func _physics_process(delta: float) -> void:
         velocity.y = jump_velocity
 
     var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    if mobile_move.length() > 0.08:
+        input_vector = mobile_move
     var direction := (transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
 
     if direction.length() > 0.01:
@@ -47,7 +55,26 @@ func _physics_process(delta: float) -> void:
 
     move_and_slide()
 
+func _on_mobile_movement(value: Vector2) -> void:
+    mobile_move = value
+
+func _on_mobile_look(delta: Vector2) -> void:
+    _look_by(delta)
+
+func _look_by(delta: Vector2) -> void:
+    rotate_y(-delta.x)
+    look_pitch = clampf(look_pitch - delta.y, -1.1, 1.1)
+    camera_pivot.rotation.x = look_pitch
+
+func _on_mobile_jump() -> void:
+    if is_on_floor():
+        velocity.y = jump_velocity
+
+func _on_camera_toggle() -> void:
+    first_person = not first_person
+    _apply_camera_mode()
+
 func _apply_camera_mode() -> void:
     spring_arm.spring_length = 0.05 if first_person else 4.0
     body_mesh.visible = not first_person
-    camera.position = Vector3(0, 0, 0)
+    camera.position = Vector3.ZERO
