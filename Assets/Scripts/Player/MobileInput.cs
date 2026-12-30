@@ -17,7 +17,6 @@ namespace IronShadow
         private void Update()
         {
             LookDelta = Vector2.zero;
-            JumpPressed = false;
             if (Touchscreen.current == null) return;
             foreach (var touch in Touchscreen.current.touches)
             {
@@ -49,6 +48,13 @@ namespace IronShadow
                 }
                 else if (finger == lookFinger) LookDelta += delta;
             }
+        }
+
+        public bool ConsumeJump()
+        {
+            bool pressed = JumpPressed;
+            JumpPressed = false;
+            return pressed;
         }
     }
 }
