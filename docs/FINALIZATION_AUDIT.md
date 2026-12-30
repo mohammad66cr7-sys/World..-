@@ -41,3 +41,14 @@ Audit date: 2026-12-30
 
 ## Stage 1 result
 Source inventory and dependency review completed. The project is not yet release-ready. Stage 2 must address the confirmed source-level blockers and continue static validation before visual polish or Android packaging.
+
+
+## Stage 2 — static dependency verification (2026-12-30)
+
+- Verified `project.godot` autoload declarations: GameSettings, GameProgress, Progression, Campaign, StoryManager, Cosmetics, AchievementManager, AudioManager, and SaveSlots each point to an existing script path in the repository tree.
+- Verified all 9 scene files and every `res://` resource reference found in those scenes; no missing scene resource paths were found.
+- Verified the five mission IDs in `scripts/campaign.gd` correspond to the five entries in the mission map loader; all five mission map scene paths exist.
+- Verified the mission board reads mission brief data and Campaign defines five brief fields.
+- Verified `scenes/main.tscn` attaches `scripts/mission_map_loader.gd` as a scene script resource.
+- The earlier malformed declaration in `scripts/main_menu.gd` remains fixed (verified in the prior stage-2 pass).
+- Static inspection only: Godot editor/import/parser/runtime tests have not been run in this environment. No APK has been built.
