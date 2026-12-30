@@ -3,30 +3,61 @@ extends Node
 signal objective_changed(title: String, description: String)
 signal mission_completed(summary: String)
 
-var current_objective := "Reach the extraction marker"
-var objective_description := "Move through the test area and reach the marked zone."
+var current_mission_id := "training_sector"
+var current_objective := ""
+var objective_description := ""
 var completed := false
+var drones_required := 3
+var drones_disabled := 0
+var extraction_reached := false
 
 func _ready() -> void:
+	start_mission(Campaign.selected_mission)
+
+func start_mission(mission_id: String) -> void:
+	current_mission_id = mission_id
+	completed = false
+	drones_disabled = 0
+	extraction_reached = false
+	var mission := Campaign.get_mission(mission_id)
+	match mission_id:
+		"drone_sweep":
+			current_objective = "Deactivate training drones"
+			objective_description = "Use the training pulse on all three drones, then reach extraction."
+		"evac_route":
+			current_objective = "Reach the evacuation marker"
+			objective_description = "Cross the city block and reach the final evacuation marker."
+		_:
+			current_objective = "Reach the extraction marker"
+			objective_description = "Move through the test area and reach the marked zone."
 	_emit_current_objective()
 
 func _emit_current_objective() -> void:
 	if completed:
-		objective_changed.emit("Area secured", "Training objective complete. The campaign framework is ready for the next mission.")
+		objective_changed.emit("MISSION COMPLETE", "Operation secured. Return to the mission board for the next assignment.")
 	else:
+		objective_changed.emit(current_objective, objective_description)
+
+func register_drone_disabled() -> void:
+	if completed or current_mission_id != "drone_sweep":
+		return
+	drones_disabled = mini(drones_disabled + 1, drones_required)
+	objective_changed.emit("Training drones: %d/%d" % [drones_disabled, drones_required], "Deactivate all three training drones, then reach extraction.")
+	if drones_disabled >= drones_required:
+		current_objective = "Reach the extraction marker"
+		objective_description = "All training drones are disabled. Proceed to the marked extraction zone."
 		objective_changed.emit(current_objective, objective_description)
 
 func restore_completed(value: bool) -> void:
 	completed = value
 	_emit_current_objective()
-	if completed:
-		mission_completed.emit("Training sector cleared")
 
-func complete_first_objective() -> void:
+func complete_at_extraction() -> void:
 	if completed:
 		return
+	if current_mission_id == "drone_sweep" and drones_disabled < drones_required:
+		objective_changed.emit("Training drones: %d/%d" % [drones_disabled, drones_required], "Deactivate all three training drones before extraction.")
+		return
 	completed = true
-	current_objective = "Area secured"
-	objective_description = "Training objective complete. The campaign framework is ready for the next mission."
-	objective_changed.emit(current_objective, objective_description)
-	mission_completed.emit("Training sector cleared")
+	_emit_current_objective()
+	mission_completed.emit(Campaign.get_mission(current_mission_id)["title"])
