@@ -23,6 +23,8 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Lightweight CPUParticles3D rain, gradual fog-density and ambient-light transitions, and changing directional-light intensity
 - Continuous day/night cycle with dawn, daylight, sunset and night lighting transitions
 - Dynamic sky tint, ambient illumination and directional-light color/intensity throughout the cycle
+- Driveable procedural utility transport with enter/exit interaction, keyboard controls and mobile HUD button
+- Third-person vehicle camera and lightweight forward/reverse/steering movement
 - Training drones only appear in the signal-sweep mission
 - Three distinct procedural operator silhouettes: KAI's reinforced armour, NOVA's lightweight recon visor/comms kit, and ROOK's support pack and utility pouches
 - Procedural player animation with smoother idle breathing, walking/running gait, arm and leg swings, body lean, and airborne pose transitions
