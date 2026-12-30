@@ -20,6 +20,14 @@ const NPC_DATA := {
 	"evac_route": [
 		{"id":"volunteer","name":"MARA","position":Vector3(0.0, 0.0, -10.0),"color":Color(0.72,0.58,0.38),"lines":["Thank you for checking on us. A few people are still waiting near the community sign.","We can follow the green guide lights. Please let the team know our group is ready to move."]},
 		{"id":"guide","name":"COMMUNITY GUIDE","position":Vector3(-3.0, 0.0, -18.0),"color":Color(0.30,0.66,0.48),"lines":["The meeting point is just ahead. The signs are visible even with the street lights out.","Everyone here has the directions. We appreciate the calm updates."]}
+	],
+	"power_grid": [
+		{"id":"engineer","name":"GRID ENGINEER","position":Vector3(-3.0, 0.0, -16.0),"color":Color(0.72,0.62,0.28),"lines":["The municipal status board is responding again. Please confirm the district report at the marked control point.","The public lighting check is complete. Thank you for keeping the update accurate."]},
+		{"id":"analyst","name":"ELIAS","position":Vector3(3.0, 0.0, -23.0),"color":Color(0.38,0.58,0.72),"lines":["The readings are stable. We should report only what the status board confirms.","I have saved the service check for the municipal team."]}
+	],
+	"safe_passage": [
+		{"id":"coordinator","name":"GROUP COORDINATOR","position":Vector3(0.0, 0.0, -9.0),"color":Color(0.72,0.55,0.38),"lines":["Our group is ready. Please show us the marked pedestrian route to the meeting point.","Everyone understands the directions. We will stay together and follow the guide lights."]},
+		{"id":"guide","name":"ROUTE GUIDE","position":Vector3(-3.0, 0.0, -21.0),"color":Color(0.30,0.66,0.48),"lines":["The safe meeting point is ahead, beside the green route markers.","Thank you for helping everyone reach the meeting point calmly."]}
 	]
 }
 
