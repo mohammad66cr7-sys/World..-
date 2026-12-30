@@ -88,7 +88,7 @@ func _build_pause_overlay() -> void:
 	pause_overlay.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2( minf(440.0, get_viewport_rect().size.x - 36.0), 0)
+	panel.custom_minimum_size = Vector2(minf(440.0, get_viewport_rect().size.x - 36.0), 0)
 	center.add_child(panel)
 
 	var column := VBoxContainer.new()
@@ -136,7 +136,7 @@ func _build_pause_overlay() -> void:
 	column.add_child(volume_slider)
 
 	var menu_button := Button.new()
-	menu_button.text = "RETURN TO MAIN MENU"
+	menu_button.text = "SAVE & RETURN TO MAIN MENU"
 	menu_button.custom_minimum_size.y = 44
 	menu_button.pressed.connect(_return_to_main_menu)
 	column.add_child(menu_button)
@@ -195,6 +195,9 @@ func resume_game() -> void:
 		mobile_controls.visible = OS.has_feature("mobile")
 
 func _return_to_main_menu() -> void:
+	var main_scene := get_tree().current_scene
+	if main_scene.has_method("save_before_leaving"):
+		main_scene.save_before_leaving()
 	get_tree().paused = false
 	is_paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
