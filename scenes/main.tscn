@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/interactable_manager.gd" id="12_interactables"]
 [ext_resource type="Script" path="res://scripts/side_activity_manager.gd" id="13_side_activities"]
 [ext_resource type="Script" path="res://scripts/city_event_manager.gd" id="14_city_events"]
+[ext_resource type="Script" path="res://scripts/collectible_manager.gd" id="15_collectibles"]
 
 [sub_resource type="Environment" id="Environment_city"]
 background_mode = 1
@@ -114,6 +115,9 @@ script = ExtResource("13_side_activities")
 
 [node name="CityEventManager" type="Node3D" parent="."]
 script = ExtResource("14_city_events")
+
+[node name="CollectibleManager" type="Node3D" parent="."]
+script = ExtResource("15_collectibles")
 
 [node name="TrainingDroneA" type="CharacterBody3D" parent="."]
 position = Vector3(-5, 0.5, -2)
