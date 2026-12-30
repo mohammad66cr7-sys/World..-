@@ -1,13 +1,13 @@
 extends Node
 
 const SAVE_PATH := "user://iron_shadow_progress.cfg"
-
 var has_progress := false
 var checkpoint_position := Vector3(0, 1, 5)
 var checkpoint_rotation := Vector3.ZERO
 var objective_completed := false
 var selected_character := "vanguard"
 var difficulty := "normal"
+var active_mission_id := "training_sector"
 
 func _ready() -> void:
 	load_progress()
@@ -25,14 +25,16 @@ func load_progress() -> bool:
 	objective_completed = bool(config.get_value("progress", "objective_completed", false))
 	selected_character = str(config.get_value("progress", "selected_character", "vanguard"))
 	difficulty = str(config.get_value("progress", "difficulty", "normal"))
+	active_mission_id = str(config.get_value("progress", "active_mission_id", "training_sector"))
 	return true
 
-func save_progress(position: Vector3, rotation: Vector3, completed: bool, character_id: String, difficulty_id: String) -> void:
+func save_progress(position: Vector3, rotation: Vector3, completed: bool, character_id: String, difficulty_id: String, mission_id: String = "training_sector") -> void:
 	checkpoint_position = position
 	checkpoint_rotation = rotation
 	objective_completed = completed
 	selected_character = character_id
 	difficulty = difficulty_id
+	active_mission_id = mission_id
 	has_progress = true
 	var config := ConfigFile.new()
 	config.set_value("progress", "has_progress", true)
@@ -41,6 +43,7 @@ func save_progress(position: Vector3, rotation: Vector3, completed: bool, charac
 	config.set_value("progress", "objective_completed", objective_completed)
 	config.set_value("progress", "selected_character", selected_character)
 	config.set_value("progress", "difficulty", difficulty)
+	config.set_value("progress", "active_mission_id", active_mission_id)
 	config.save(SAVE_PATH)
 
 func clear_progress() -> void:
