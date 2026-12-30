@@ -2,6 +2,7 @@ extends Node3D
 
 @export var body_tint: Color = Color(0.16, 0.19, 0.22, 1.0)
 @export var accent_tint: Color = Color(0.72, 0.76, 0.8, 1.0)
+@export var helmet_tint: Color = Color(0.10, 0.14, 0.13, 1.0)
 
 var left_arm: Node3D
 var right_arm: Node3D
@@ -11,15 +12,26 @@ var torso: MeshInstance3D
 var time_passed := 0.0
 var gait := 0.0
 var airborne := false
+var current_profile := "vanguard"
 
 func _ready() -> void:
+	_build_model()
+
+func apply_profile(profile_id: String) -> void:
+	current_profile = profile_id
+	var profile := CharacterRoster.get_profile(profile_id)
+	body_tint = profile["body_tint"]
+	accent_tint = profile["accent_tint"]
+	helmet_tint = profile["helmet_tint"]
+	for child in get_children():
+		child.queue_free()
 	_build_model()
 
 func _build_model() -> void:
 	var dark := _material(body_tint)
 	var accent := _material(accent_tint)
 	var skin := _material(Color(0.48, 0.37, 0.29, 1.0))
-	var helmet_mat := _material(Color(0.10, 0.14, 0.13, 1.0))
+	var helmet_mat := _material(helmet_tint)
 
 	torso = _capsule("Torso", Vector3(0, 1.12, 0), Vector3(0.31, 0.68, 0), dark)
 	_capsule("Head", Vector3(0, 1.83, 0), Vector3(0.22, 0.46, 0), skin)
