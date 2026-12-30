@@ -93,3 +93,11 @@ Source inventory and dependency review completed. The project is not yet release
 - Reduced `directional_shadow_max_distance` in `scenes/main.tscn` from 70 to 48 world units to limit the directional shadow coverage area on mobile.
 - Re-fetched both files and verified the new values and absence of the old values.
 - These are conservative source-level performance adjustments, not measured benchmarks. Godot profiling and testing on target Android devices remain required; no APK was built.
+
+
+## Stage 4 — scene workload refinement (2026-12-30)
+
+- Reduced NPC proximity scan cadence from 0.15s to 0.20s in `scripts/npc_manager.gd`; interaction range and dialogue behavior remain unchanged, with a small trade-off in prompt update responsiveness.
+- Reduced interior ceiling OmniLights from two per building to one centered light in `scripts/city_block.gd`. These lights already had shadows disabled; the change reduces dynamic-light count and related rendering work.
+- Re-fetched both files and verified the new scan interval and single-light loop.
+- Static source verification only. Rendering quality, interaction feel, and frame-time impact require Godot profiling on target devices. No APK was built.
