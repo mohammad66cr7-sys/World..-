@@ -6,6 +6,7 @@ extends Node3D
 @onready var player: CharacterBody3D = $Player
 
 @onready var npc_manager: Node = $NPCManager
+@onready var companion_manager: Node3D = $CompanionManager
 
 var autosave_elapsed := 0.0
 const AUTOSAVE_INTERVAL := 12.0
@@ -40,6 +41,7 @@ func _ready() -> void:
 	player.apply_difficulty(GameSettings.difficulty)
 	player.apply_upgrades()
 	player.apply_character(GameSettings.selected_character)
+	companion_manager.setup_for_operator(GameSettings.selected_character)
 	hud.set_selected_profile(GameSettings.selected_character)
 	hud.set_shield(player.shield)
 	_refresh_progression_hud()
