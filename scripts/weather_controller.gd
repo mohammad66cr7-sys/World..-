@@ -118,6 +118,7 @@ func _create_rain() -> void:
 
 func _apply_phase() -> void:
 	var phase := phases[phase_index]
+	AudioManager.set_weather(phase)
 	var environment := world_environment.environment
 	if environment:
 		environment.fog_enabled = true
