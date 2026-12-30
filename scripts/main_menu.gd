@@ -7,6 +7,9 @@ var difficulty_info: Label
 var graphics_option: OptionButton
 var volume_slider: HSlider
 var menu_column: VBoxContainer
+var menu_shell: PanelContainer
+var menu_title: Label
+var menu_subtitle: Label
 var settings_panel: PanelContainer
 var upgrades_panel: PanelContainer
 var missions_panel: PanelContainer
@@ -26,6 +29,9 @@ func _ready() -> void:
 	AudioManager.play_menu_music()
 	selected_character = GameSettings.selected_character
 	_build_interface()
+	_apply_menu_theme()
+	_apply_menu_layout()
+	get_viewport().size_changed.connect(_apply_menu_layout)
 
 func _build_interface() -> void:
 	var background := ColorRect.new()
@@ -36,17 +42,20 @@ func _build_interface() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var shell := PanelContainer.new()
+	menu_shell = shell
 	shell.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 32.0), 0)
 	center.add_child(shell)
 	menu_column = VBoxContainer.new()
 	menu_column.add_theme_constant_override("separation", 14)
 	shell.add_child(menu_column)
 	var title := Label.new()
+	menu_title = title
 	title.text = "OPERATION: IRON SHADOW"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 30)
 	menu_column.add_child(title)
 	var subtitle := Label.new()
+	menu_subtitle = subtitle
 	subtitle.text = "OFFLINE CAMPAIGN  •  MAIN MENU"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 13)
@@ -140,13 +149,13 @@ func _build_interface() -> void:
 	_build_story_panel()
 	achievements_panel = PanelContainer.new()
 	achievements_panel.visible = false
-	save_slots_panel.visible = false
 	center.add_child(achievements_panel)
 	_build_achievements()
 	save_slots_panel = PanelContainer.new()
 	save_slots_panel.visible = false
 	center.add_child(save_slots_panel)
 	_build_save_slots()
+	_apply_menu_theme()
 
 
 func _build_save_slots() -> void:
@@ -532,6 +541,7 @@ func _hide_all_panels() -> void:
 	missions_panel.visible = false
 	story_panel.visible = false
 	achievements_panel.visible = false
+	save_slots_panel.visible = false
 
 func _hide_panels() -> void:
 	settings_panel.visible = false
@@ -618,3 +628,83 @@ func _difficulty_index(value: String) -> int:
 
 func _graphics_index(value: String) -> int:
 	return {"low": 0, "medium": 1, "high": 2}.get(value, 2)
+
+
+func _apply_menu_theme() -> void:
+	if is_instance_valid(menu_title):
+		menu_title.add_theme_color_override("font_color", Color(0.90, 0.96, 1.0))
+		menu_title.add_theme_color_override("font_shadow_color", Color(0.0, 0.55, 0.78, 0.55))
+		menu_title.add_theme_constant_override("shadow_offset_x", 1)
+		menu_title.add_theme_constant_override("shadow_offset_y", 2)
+	if is_instance_valid(menu_subtitle):
+		menu_subtitle.add_theme_color_override("font_color", Color(0.30, 0.78, 0.88))
+	_apply_theme_recursive(self)
+
+func _apply_theme_recursive(node: Node) -> void:
+	if node is PanelContainer:
+		var panel_style := StyleBoxFlat.new()
+		panel_style.bg_color = Color(0.025, 0.055, 0.085, 0.96)
+		panel_style.border_color = Color(0.12, 0.54, 0.68, 0.82)
+		panel_style.set_border_width_all(1)
+		panel_style.set_corner_radius_all(12)
+		panel_style.content_margin_left = 18.0
+		panel_style.content_margin_right = 18.0
+		panel_style.content_margin_top = 16.0
+		panel_style.content_margin_bottom = 16.0
+		(node as PanelContainer).add_theme_stylebox_override("panel", panel_style)
+	elif node is Button:
+		_style_menu_button(node as Button)
+	elif node is Label:
+		var label := node as Label
+		if label != menu_title and label != menu_subtitle:
+			label.add_theme_color_override("font_color", Color(0.82, 0.89, 0.95))
+	for child in node.get_children():
+		_apply_theme_recursive(child)
+
+func _style_menu_button(button: Button) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.045, 0.12, 0.17, 0.98)
+	normal.border_color = Color(0.14, 0.48, 0.60, 0.85)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(8)
+	normal.content_margin_left = 12.0
+	normal.content_margin_right = 12.0
+	normal.content_margin_top = 7.0
+	normal.content_margin_bottom = 7.0
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.07, 0.23, 0.30, 1.0)
+	hover.border_color = Color(0.28, 0.78, 0.90, 1.0)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.10, 0.31, 0.38, 1.0)
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(0.035, 0.065, 0.085, 0.85)
+	disabled.border_color = Color(0.12, 0.20, 0.25, 0.7)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("disabled", disabled)
+	button.add_theme_stylebox_override("focus", hover)
+	button.add_theme_color_override("font_color", Color(0.88, 0.95, 1.0))
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color.WHITE)
+	button.add_theme_color_override("font_disabled_color", Color(0.40, 0.50, 0.56))
+	button.add_theme_font_size_override("font_size", 14)
+
+func _apply_menu_layout() -> void:
+	if not is_instance_valid(menu_shell):
+		return
+	var viewport_size := get_viewport_rect().size
+	var compact := viewport_size.x < 620.0
+	menu_shell.custom_minimum_size.x = maxf(280.0, minf(560.0, viewport_size.x - 28.0))
+	menu_column.add_theme_constant_override("separation", 10 if compact else 14)
+	if is_instance_valid(menu_title):
+		menu_title.add_theme_font_size_override("font_size", 22 if compact else 30)
+	if is_instance_valid(menu_subtitle):
+		menu_subtitle.add_theme_font_size_override("font_size", 11 if compact else 13)
+	for child in menu_column.get_children():
+		if child is Button:
+			(child as Button).custom_minimum_size.y = 42.0 if compact else maxf(44.0, (child as Button).custom_minimum_size.y)
+		elif child is HBoxContainer:
+			for button in child.get_children():
+				if button is Button:
+					(button as Button).custom_minimum_size.y = 54.0 if compact else 58.0
