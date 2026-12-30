@@ -26,6 +26,7 @@
 - [x] Add readable city information terminals inside buildings with proximity interaction
 - [x] Expand interiors with room zoning, seating, storage props, rugs, ceiling fixtures and mission-themed notices
 - [x] Add lightweight per-building interior lights and distinct warm/cool ambience
+- [x] Add facade neon panels, illuminated building labels, road reflectors, curb paint, sidewalk planters and district signage
 - [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
