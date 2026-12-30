@@ -52,6 +52,13 @@ func _draw() -> void:
 		var line_z := map_rect.position.y + map_size * fraction
 		draw_line(Vector2(line_x, map_rect.position.y), Vector2(line_x, map_rect.end.y), Color(0.34, 0.43, 0.42, 0.45), 1.0)
 		draw_line(Vector2(map_rect.position.x, line_z), Vector2(map_rect.end.x, line_z), Color(0.34, 0.43, 0.42, 0.45), 1.0)
+	var route_start := _world_to_map(player_position, map_rect)
+	var route_end := _world_to_map(target_position, map_rect)
+	draw_line(route_start, route_end, Color(0.10, 0.55, 0.78, 0.72), 5.0, true)
+	var route_direction := (route_end - route_start).normalized()
+	for step in range(1, 6):
+		var route_point := route_start.lerp(route_end, float(step) / 6.0)
+		draw_circle(route_point, 3.0, Color(0.42, 0.88, 1.0))
 	_draw_marker(map_rect, target_position, Color(0.20, 0.75, 1.0), 7.0, true)
 	for position in panel_positions:
 		_draw_marker(map_rect, position, Color(0.28, 0.92, 0.55), 5.0, false)
