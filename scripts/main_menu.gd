@@ -10,6 +10,9 @@ var settings_panel: PanelContainer
 var upgrades_panel: PanelContainer
 var missions_panel: PanelContainer
 var story_panel: PanelContainer
+var cosmetics_panel: PanelContainer
+var cosmetics_option: OptionButton
+var cosmetics_status: Label
 var story_column: VBoxContainer
 var story_mission_id := "training_sector"
 var character_buttons: Dictionary = {}
@@ -85,6 +88,11 @@ func _build_interface() -> void:
 	upgrades_button.custom_minimum_size.y = 44
 	upgrades_button.pressed.connect(_show_upgrades)
 	menu_column.add_child(upgrades_button)
+	var cosmetics_button := Button.new()
+	cosmetics_button.text = "OPERATOR APPEARANCE"
+	cosmetics_button.custom_minimum_size.y = 44
+	cosmetics_button.pressed.connect(_show_cosmetics)
+	menu_column.add_child(cosmetics_button)
 	var settings_button := Button.new()
 	settings_button.text = "SETTINGS"
 	settings_button.custom_minimum_size.y = 44
@@ -104,6 +112,10 @@ func _build_interface() -> void:
 	upgrades_panel.visible = false
 	center.add_child(upgrades_panel)
 	_build_upgrades()
+	cosmetics_panel = PanelContainer.new()
+	cosmetics_panel.visible = false
+	center.add_child(cosmetics_panel)
+	_build_cosmetics()
 	missions_panel = PanelContainer.new()
 	missions_panel.visible = false
 	center.add_child(missions_panel)
@@ -166,6 +178,68 @@ func _build_upgrades() -> void:
 		row.add_child(button)
 	_add_back_button(column)
 	_refresh_upgrades()
+
+func _build_cosmetics() -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 11)
+	cosmetics_panel.add_child(column)
+	_add_label(column, "OPERATOR APPEARANCE")
+	var profile_label := Label.new()
+	profile_label.text = "SELECTED OPERATOR: " + selected_character.to_upper()
+	column.add_child(profile_label)
+	_add_label(column, "OUTFIT PRESET")
+	cosmetics_option = OptionButton.new()
+	cosmetics_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cosmetics_option.item_selected.connect(_on_cosmetic_selected)
+	column.add_child(cosmetics_option)
+	cosmetics_status = Label.new()
+	cosmetics_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(cosmetics_status)
+	var note := Label.new()
+	note.text = "New colour sets unlock as your operator level increases."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(note)
+	_add_back_button(column)
+	_refresh_cosmetics()
+
+func _refresh_cosmetics() -> void:
+	if not is_instance_valid(cosmetics_option):
+		return
+	cosmetics_option.clear()
+	var selected_id := Cosmetics.get_selected_id(selected_character)
+	var selected_index := 0
+	var index := 0
+	var next_unlock := -1
+	for outfit in Cosmetics.get_outfits(selected_character):
+		var outfit_id := str(outfit["id"])
+		var required_level := int(outfit["level"])
+		var unlocked := Cosmetics.is_unlocked(selected_character, outfit_id)
+		var entry_text := str(outfit["name"]) if unlocked else "%s  •  LEVEL %d" % [outfit["name"], required_level]
+		cosmetics_option.add_item(entry_text)
+		cosmetics_option.set_item_disabled(index, not unlocked)
+		if outfit_id == selected_id and unlocked:
+			selected_index = index
+		if not unlocked and next_unlock < 0:
+			next_unlock = required_level
+		index += 1
+	cosmetics_option.select(selected_index)
+	if next_unlock > 0:
+		cosmetics_status.text = "CURRENT: %s  •  NEXT OUTFIT: LEVEL %d" % [selected_id.to_upper(), next_unlock]
+	else:
+		cosmetics_status.text = "CURRENT: %s  •  ALL OUTFITS UNLOCKED" % selected_id.to_upper()
+
+func _on_cosmetic_selected(index: int) -> void:
+	var outfits := Cosmetics.get_outfits(selected_character)
+	if index < 0 or index >= outfits.size():
+		return
+	var outfit_id := str(outfits[index]["id"])
+	if Cosmetics.select_outfit(selected_character, outfit_id):
+		_refresh_cosmetics()
+
+func _show_cosmetics() -> void:
+	_hide_all_panels()
+	cosmetics_panel.visible = true
+	_refresh_cosmetics()
 
 func _build_missions() -> void:
 	var column := VBoxContainer.new()
@@ -318,12 +392,14 @@ func _hide_all_panels() -> void:
 	menu_column.get_parent().visible = false
 	settings_panel.visible = false
 	upgrades_panel.visible = false
+	cosmetics_panel.visible = false
 	missions_panel.visible = false
 	story_panel.visible = false
 
 func _hide_panels() -> void:
 	settings_panel.visible = false
 	upgrades_panel.visible = false
+	cosmetics_panel.visible = false
 	missions_panel.visible = false
 	story_panel.visible = false
 	menu_column.get_parent().visible = true
