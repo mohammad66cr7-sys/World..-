@@ -31,6 +31,9 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Three randomly selected optional civic activities per mission, including supply checks, public notices, street-light reports and help-point checks
 - Optional activity completion grants 35 XP and persists separately for each campaign mission
 - Shared interaction priority for mission panels, optional activities and nearby NPCs
+- Timed city events with temporary district power fluctuations, sequential public route guidance and weather advisories
+- Procedural service beacons and warning lights provide visible feedback while each event is active
+- City events automatically restore normal lighting and visuals when their short event window ends
 - Extraction remains locked until all three POWER GRID panels are checked
 - Training drones only appear in the signal-sweep mission
 - Three distinct procedural operator silhouettes: KAI's reinforced armour, NOVA's lightweight recon visor/comms kit, and ROOK's support pack and utility pouches
