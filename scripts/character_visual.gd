@@ -24,9 +24,10 @@ func _ready() -> void:
 func apply_profile(profile_id: String) -> void:
 	current_profile = profile_id
 	profile_data = CharacterRoster.get_profile(profile_id)
-	body_tint = profile_data["body_tint"]
-	accent_tint = profile_data["accent_tint"]
-	helmet_tint = profile_data["helmet_tint"]
+	var palette := Cosmetics.get_palette(profile_id)
+	body_tint = palette["body"]
+	accent_tint = palette["accent"]
+	helmet_tint = palette["helmet"]
 	for child in get_children():
 		child.free()
 	_build_model()
