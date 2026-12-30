@@ -10,6 +10,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [autoload]
 GameSettings="*res://scripts/game_settings.gd"
+GameProgress="*res://scripts/game_progress.gd"
 
 [display]
 window/size/viewport_width=1280
