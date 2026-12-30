@@ -43,9 +43,31 @@ namespace IronShadow.Editor
             systems.AddComponent<IronShadow.CampaignProgress>();
             systems.AddComponent<IronShadow.MissionRuntime>();
 
+            CreateMarker("Objective_Beacon_A", new Vector3(-5f, 1f, 8f), false);
+            CreateMarker("Objective_Beacon_B", new Vector3(0f, 1f, 12f), false);
+            CreateMarker("Objective_Beacon_C", new Vector3(5f, 1f, 8f), false);
+            CreateMarker("Mission_Destination", new Vector3(0f, 1f, 20f), true);
+
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Greybridge_Prototype.unity");
             AssetDatabase.SaveAssets();
             Debug.Log("Iron Shadow starter scene created.");
+        }
+
+        private static void CreateMarker(string objectName, Vector3 position, bool destination)
+        {
+            var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            marker.name = objectName;
+            marker.transform.position = position;
+            marker.transform.localScale = destination
+                ? new Vector3(1.8f, 0.08f, 1.8f)
+                : new Vector3(0.8f, 0.08f, 0.8f);
+
+            var trigger = marker.GetComponent<Collider>();
+            trigger.isTrigger = true;
+            var script = marker.AddComponent<IronShadow.MissionMarker>();
+            var field = typeof(IronShadow.MissionMarker).GetField("destination",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (field != null) field.SetValue(script, destination);
         }
     }
 }
