@@ -9,24 +9,31 @@ Branch: `main`
 - Rendering method: GL Compatibility for desktop and mobile.
 - Viewport baseline: 1280 × 720, with `canvas_items` stretch mode.
 - First-run graphics quality default: Medium. Existing saved graphics settings take precedence.
-- Android-oriented source optimizations already recorded in the finalization audit include reduced rain particle count, shorter shadow distance, fewer building lights, batched environment updates, disabled shadow casting on decorative box visuals, and a lower NPC update frequency.
+- Android-oriented source optimizations are recorded in the finalization audit.
 
-## Android export status
-- `export_presets.cfg` is not present at the repository root (GitHub contents lookup returned 404).
-- No Android export preset is currently confirmed.
-- No keystore or signing configuration is present/confirmed.
-- No APK has been built. This is intentional: the project owner requested that only the final APK be created after all six finalization stages.
+## Android export preparation — added to GitHub
+- Root-level `export_presets.cfg` now defines an Android APK preset named `Android`.
+- Package ID: `com.mohammad.ironshadow`.
+- APK output path: `build/operation-iron-shadow.apk`.
+- ARMv7 and ARM64 architectures are enabled.
+- `.github/workflows/final-android-apk.yml` builds only when a GitHub Release is published.
+- The workflow imports project resources, exports a debug-signed APK for direct installation, checks that the APK exists and is a valid ZIP, then attaches it to the published GitHub Release.
+- Signing credentials are generated temporarily in the CI runner; no keystore or password is committed to the repository.
+- No APK has been created by this setup commit.
 
 ## Validation still required
-- Godot editor import and project parse validation have not been run in this environment.
-- No Godot runtime playtest has been completed.
+- The workflow has not yet been executed; the first final Release run will reveal any CI/export configuration issues.
+- Godot editor import and project parse validation have not been completed in a real Godot runtime.
+- No Godot gameplay playtest has been completed.
+- Mission progression, save/load round-trip, and Android device behavior still require runtime testing.
 - No Android device FPS, memory, thermal, touch-control, or screen-layout measurements are available.
-- Android export templates, package identifier, versioning, signing, and export options remain to be configured and checked during the final release stage.
-- Target Android device and OS version are not yet specified; device-specific profiling should wait until an actual test device is selected.
+- The generated APK will use a debug signing key for direct installation. A separate private release keystore would be required for a Play Store production release.
+- Target Android device and OS version are not yet specified.
 
-## CI / automation
-- No GitHub Actions workflow file was located through the repository file checks performed for this audit.
-- No CI export or APK build was started. Do not add a workflow that produces intermediate APK artifacts.
+## Release trigger and no-intermediate-APK policy
+- The workflow is triggered only by publishing a GitHub Release; ordinary pushes do not create APKs.
+- Do not publish a release until the game has passed the required runtime and device checks.
+- This preserves the project owner's request: no intermediate/test APKs, only the final APK.
 
 ## Current conclusion
-The source contains several mobile-conscious settings and optimizations, but Android readiness is **not yet validated**. Stage 4 can only be considered complete after Godot runtime checks and real-device profiling. APK creation remains deferred to Stage 6.
+GitHub's final-release APK pipeline and Android preset are now committed. APK generation is intentionally waiting for a final published Release and is not yet validated. The source remains a prototype until Godot runtime and device checks pass.
