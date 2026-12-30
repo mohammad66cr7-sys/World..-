@@ -27,7 +27,11 @@
 - [ ] Character-specific models, equipment, voices, and abilities
 - [x] Mission story briefings, character dialogue and saved narrative response choices
 - [ ] Multi-scene branching dialogue and story cinematics
-- [x] Mission-specific NPCs, proximity interaction, dialogue prompts and mobile interaction button\n- [x] Two story companions follow the selected operator with simple distance-aware movement\n- [ ] Expanded NPC behaviors and encounter variety
+- [x] Mission-specific NPCs, proximity interaction, dialogue prompts and mobile interaction button
+- [x] Two story companions follow the selected operator with distance-aware movement
+- [x] Procedural companion idle, walking and running animation with smooth turns
+- [x] Companions briefly pause and acknowledge the player during NPC dialogue
+- [ ] Expanded NPC behaviors and encounter variety
 - [ ] Cosmetic unlocks and expanded save slots
 
 ## Milestone 4 — Content and polish
