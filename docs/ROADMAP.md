@@ -44,7 +44,7 @@
 - [x] POWER GRID objective progress and extraction gate for all three verified panels
 - [x] Randomized optional civic activities with saved completion and XP rewards
 - [x] Shared proximity interaction routing for panels, side activities and NPCs
-- [x] Timed dynamic city events with power fluctuations, route guidance and weather advisories
+- [x] Timed dynamic city events with power fluctuations, route guidance and weather advisories\n- [x] Three mission-specific hidden collectibles with XP rewards and persistent discovery state
 - [ ] Additional missions and environments
 - [x] Mission-aware dynamic weather cycle with clear, cloudy, rain and fog phases
 - [x] Continuous day/night cycle with dawn, daylight, sunset and night transitions
