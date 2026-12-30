@@ -32,9 +32,13 @@ jobs:
           if [ -d /root/.local/share/godot/export_templates/4.3.stable ] && [ ! -e "$HOME/.local/share/godot/export_templates/4.3.stable" ]; then
             mv /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/4.3.stable"
           fi
-          if [ -f "$HOME/.config/godot/editor_settings-4.3.tres" ]; then
-            grep -q 'export/android/java_sdk_path' "$HOME/.config/godot/editor_settings-4.3.tres" || echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> "$HOME/.config/godot/editor_settings-4.3.tres"
-          fi
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<'EOF'
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          EOF
 
       - name: Verify build tools
         shell: bash
@@ -57,11 +61,15 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
           cat > .godot/export_credentials.cfg <<'EOF'
           [preset.0]
-          [preset.0.options]
           keystore/debug="/root/.android/iron-shadow-ci-debug.keystore"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
           EOF
+
+      - name: Install Android build template
+        shell: bash
+        run: |
+          godot --headless --editor --path . --install-android-build-template
 
       - name: Import project resources
         shell: bash
