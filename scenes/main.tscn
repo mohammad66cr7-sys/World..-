@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scripts/mission_director.gd" id="4_mission"]
+[ext_resource type="Script" path="res://scripts/city_block.gd" id="5_city"]
 
 [sub_resource type="Environment" id="Environment_city"]
 background_mode = 1
@@ -46,6 +47,9 @@ script = ExtResource("2_main")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_city")
+
+[node name="CityBlock" type="Node3D" parent="."]
+script = ExtResource("5_city")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.9, -0.55, 0)
