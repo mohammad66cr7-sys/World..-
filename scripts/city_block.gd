@@ -22,6 +22,7 @@ func _ready() -> void:
 	_create_street_details()
 	_create_street_furniture()
 	_create_mission_landmarks()
+	_create_visual_accents()
 
 func _create_materials() -> void:
 	var palette := {
@@ -115,6 +116,7 @@ func _create_buildings() -> void:
 			add_child(building)
 			_create_building_shell(building, height, side, concrete_material if index % 2 == 0 else dark_material)
 			_add_windows(building, height, side)
+			_add_facade_details(building, side, index, height)
 			_create_interior_furnishing(building, side, index, height)
 
 
@@ -267,6 +269,50 @@ func _add_windows(building: Node3D, height: float, street_side: float) -> void:
 			sill.material_override = dark_material
 			sill.position = street_window.position + Vector3(-street_side * 0.035, -0.49, 0)
 			building.add_child(sill)
+
+
+func _add_facade_details(building: Node3D, street_side: float, building_index: int, building_height: float) -> void:
+	var face_x := -street_side * (BUILDING_WIDTH * 0.5 + 0.08)
+	var trim := _material(Color(0.10, 0.16, 0.20), 0.12)
+	var neon := _material(Color(0.18, 0.72, 0.92), 1.8 if building_index % 2 == 0 else 1.2)
+	_add_box_visual_on(building, "FacadeLowerTrim", Vector3(face_x, -building_height * 0.5 + 0.48, 0), Vector3(0.12, 0.16, BUILDING_DEPTH), trim)
+	_add_box_visual_on(building, "FacadeUpperTrim", Vector3(face_x, -building_height * 0.5 + 2.85, 0), Vector3(0.12, 0.12, BUILDING_DEPTH), trim)
+	_add_box_visual_on(building, "FacadeNeonPanel", Vector3(face_x - street_side * 0.10, -building_height * 0.5 + 2.35, -1.65), Vector3(0.10, 0.62, 2.55), neon)
+	var label := Label3D.new()
+	label.text = _interior_terminal_title(building_index)
+	label.position = Vector3(face_x - street_side * 0.17, -building_height * 0.5 + 2.35, -1.65)
+	label.rotation.y = -street_side * PI * 0.5
+	label.font_size = 18
+	label.modulate = Color(0.82, 0.96, 1.0)
+	label.outline_size = 5
+	building.add_child(label)
+
+func _create_visual_accents() -> void:
+	var paint := _material(Color(0.82, 0.84, 0.78), 0.05)
+	var glow := _material(Color(0.12, 0.65, 0.86), 1.5)
+	# Reflective lane studs and short painted curb sections.
+	for index in range(12):
+		var z_position := -31.0 + float(index) * 5.2
+		_add_box_visual("LaneReflector_%d" % index, Vector3(-0.42, 0.085, z_position), Vector3(0.18, 0.035, 0.34), glow)
+		_add_box_visual("CurbPaint_%d" % index, Vector3(5.58, 0.17, z_position), Vector3(0.08, 0.035, 1.15), paint)
+	# Small planted areas soften the hard street geometry.
+	for index in range(4):
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var z_position := -18.0 + float(index) * 12.0
+		_add_box_visual("PlanterBase_%d" % index, Vector3(side * 7.0, 0.32, z_position), Vector3(1.25, 0.58, 1.1), dark_material)
+		_add_box_visual("PlanterSoil_%d" % index, Vector3(side * 7.0, 0.63, z_position), Vector3(1.08, 0.08, 0.92), road_material)
+		for leaf_index in range(3):
+			var leaf := _add_box_visual("PlanterLeaf_%d_%d" % [index, leaf_index], Vector3(side * 7.0 + (float(leaf_index) - 1.0) * 0.24, 0.92, z_position), Vector3(0.16, 0.62, 0.16), glow if leaf_index == 0 else accent_material)
+			leaf.rotation.z = (float(leaf_index) - 1.0) * 0.28
+	# Mission district wayfinding plates.
+	var district_text := {
+		"training_sector": "TRAINING DISTRICT",
+		"drone_sweep": "INDUSTRIAL DISTRICT",
+		"evac_route": "COMMUNITY DISTRICT",
+		"power_grid": "UTILITY DISTRICT",
+		"safe_passage": "RIVERSIDE DISTRICT"
+	}.get(mission_id, "GREYBRIDGE")
+	_add_sign(district_text, Vector3(0, 4.8, 24.0))
 
 func _create_street_details() -> void:
 	var count := 8 if mission_id == "training_sector" else (5 if mission_id == "drone_sweep" else 10)
