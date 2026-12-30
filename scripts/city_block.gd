@@ -312,7 +312,7 @@ func _create_visual_accents() -> void:
 	# Fine-grain street dressing: drainage grates and low-profile pedestrian bollards.
 	var grate_material := _material(Color(0.075, 0.095, 0.11), 0.0, 0.68, 0.42)
 	for index in range(4):
-		var side := -1.0 if index % 2 == 0 else 1.0
+		var side: float = -1.0 if index % 2 == 0 else 1.0
 		var z_position := -20.0 + float(index) * 13.0
 		_add_box_visual("DrainageGrate_%d" % index, Vector3(side * 5.72, 0.19, z_position), Vector3(0.42, 0.035, 0.82), grate_material)
 		for slot_index in range(3):
@@ -323,13 +323,13 @@ func _create_visual_accents() -> void:
 		_add_box_visual("WalkwayBollard_%d" % index, Vector3(side * 4.9, 0.48, z_position), Vector3(0.20, 0.88, 0.20), dark_material)
 		_add_box_visual("WalkwayBollardBand_%d" % index, Vector3(side * 4.9, 0.66, z_position), Vector3(0.215, 0.12, 0.215), accent_material)
 	# Mission district wayfinding plates.
-	var district_text := {
+	var district_text: String = str({
 		"training_sector": "TRAINING DISTRICT",
 		"drone_sweep": "INDUSTRIAL DISTRICT",
 		"evac_route": "COMMUNITY DISTRICT",
 		"power_grid": "UTILITY DISTRICT",
 		"safe_passage": "RIVERSIDE DISTRICT"
-	}.get(mission_id, "GREYBRIDGE")
+	}.get(mission_id, "GREYBRIDGE"))
 	_add_sign(district_text, Vector3(0, 4.8, 24.0))
 
 func _create_street_details() -> void:
