@@ -17,6 +17,9 @@ var shield_label: Label
 var feedback_label: Label
 var progression_label: Label
 var challenge_label: Label
+var report_overlay: PanelContainer
+var report_title: Label
+var report_details: Label
 var interaction_button: Button
 var vehicle_button: Button
 var radar_widget: Control
@@ -206,6 +209,42 @@ func set_vehicle_prompt(message: String, available: bool) -> void:
 
 func show_npc_dialogue(speaker: String, message: String) -> void:
 	set_feedback(speaker + ": " + message)
+
+func show_mission_report(title: String, details: String) -> void:
+	if not is_instance_valid(report_overlay):
+		_build_mission_report()
+	report_title.text = title
+	report_details.text = details
+	report_overlay.visible = true
+	get_tree().paused = true
+
+func _build_mission_report() -> void:
+	report_overlay = PanelContainer.new()
+	report_overlay.name = "MissionReport"
+	report_overlay.set_anchors_preset(Control.PRESET_CENTER)
+	report_overlay.position = Vector2(-210, -160)
+	report_overlay.custom_minimum_size = Vector2(420, 320)
+	report_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(report_overlay)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	report_overlay.add_child(column)
+	report_title = Label.new()
+	report_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	report_title.add_theme_font_size_override("font_size", 24)
+	column.add_child(report_title)
+	report_details = Label.new()
+	report_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(report_details)
+	var continue_button := Button.new()
+	continue_button.text = "RETURN TO MISSION BOARD"
+	continue_button.custom_minimum_size.y = 48
+	continue_button.pressed.connect(_return_to_menu)
+	column.add_child(continue_button)
+
+func _return_to_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
 func set_feedback(message: String) -> void:
 	if is_instance_valid(feedback_label):
