@@ -11,7 +11,9 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Persistent operator XP, levels and upgrade points
 - Mobility, shield capacity and training pulse-range upgrades
 - Training drone encounter with abstract pulse interaction
-- Procedural city block and animated procedural character placeholder
+- Three mission-specific procedural district variants with distinct landmark structures, palettes and street dressing
+- Training drones only appear in the signal-sweep mission
+- Animated procedural character placeholder
 - Android touch joystick, swipe-to-look, jump and camera buttons
 
 ## Open the project
