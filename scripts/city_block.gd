@@ -4,7 +4,7 @@ const BUILDING_WIDTH := 7.0
 const BUILDING_DEPTH := 9.0
 const BUILDING_SPACING := 16.0
 
-var mission_id := "training_sector"
+@export var mission_id := "training_sector"
 var concrete_material: StandardMaterial3D
 var dark_material: StandardMaterial3D
 var window_material: StandardMaterial3D
@@ -13,7 +13,8 @@ var sidewalk_material: StandardMaterial3D
 var accent_material: StandardMaterial3D
 
 func _ready() -> void:
-	mission_id = Campaign.selected_mission
+	if mission_id.is_empty():
+		mission_id = Campaign.selected_mission
 	_create_materials()
 	_configure_atmosphere()
 	_create_road()
@@ -48,28 +49,66 @@ func _material(color: Color, emission_energy: float = 0.0) -> StandardMaterial3D
 	return result
 
 func _create_road() -> void:
-	_add_box_visual("MainRoad", Vector3(0, 0.025, 0), Vector3(11.0, 0.05, 66.0), road_material)
-	_add_box_visual("LeftSidewalk", Vector3(-6.1, 0.08, 0), Vector3(1.1, 0.16, 66.0), sidewalk_material)
-	_add_box_visual("RightSidewalk", Vector3(6.1, 0.08, 0), Vector3(1.1, 0.16, 66.0), sidewalk_material)
-	for index in range(11):
-		var z_position := -29.0 + float(index) * 5.8
-		_add_box_visual("RoadDash", Vector3(0, 0.061, z_position), Vector3(0.13, 0.025, 2.4), accent_material)
+	match mission_id:
+		"training_sector":
+			_add_box_visual("TrainingLane", Vector3(0, 0.025, -1.0), Vector3(11.0, 0.05, 66.0), road_material)
+			_add_box_visual("TrainingSidewalkL", Vector3(-6.1, 0.08, -1.0), Vector3(1.1, 0.16, 66.0), sidewalk_material)
+			_add_box_visual("TrainingSidewalkR", Vector3(6.1, 0.08, -1.0), Vector3(1.1, 0.16, 66.0), sidewalk_material)
+			for index in range(11):
+				_add_box_visual("TrainingDash_%d" % index, Vector3(0, 0.061, -30.0 + float(index) * 5.8), Vector3(0.13, 0.025, 2.4), accent_material)
+		"drone_sweep":
+			_add_box_visual("IndustrialApron", Vector3(0, 0.025, -8.0), Vector3(28.0, 0.05, 48.0), road_material)
+			_add_box_visual("IndustrialWalkwayL", Vector3(-15.0, 0.08, -8.0), Vector3(1.0, 0.16, 48.0), sidewalk_material)
+			_add_box_visual("IndustrialWalkwayR", Vector3(15.0, 0.08, -8.0), Vector3(1.0, 0.16, 48.0), sidewalk_material)
+			for index in range(7):
+				_add_box_visual("IndustrialBayLine_%d" % index, Vector3(-12.0 + float(index) * 4.0, 0.061, -8.0), Vector3(0.10, 0.025, 42.0), accent_material)
+		"evac_route":
+			_add_box_visual("CommunityPlaza", Vector3(0, 0.025, -10.0), Vector3(34.0, 0.05, 48.0), road_material)
+			_add_box_visual("PlazaWalkway", Vector3(0, 0.08, -10.0), Vector3(5.0, 0.16, 50.0), sidewalk_material)
+			_add_box_visual("PlazaCrossPath", Vector3(0, 0.09, -12.0), Vector3(32.0, 0.16, 3.0), sidewalk_material)
+			for index in range(5):
+				_add_box_visual("PlazaGuideStripe_%d" % index, Vector3(-12.0 + float(index) * 6.0, 0.061, -10.0), Vector3(0.14, 0.025, 44.0), accent_material)
+		"power_grid":
+			_add_box_visual("ServiceYard", Vector3(0, 0.025, -9.0), Vector3(36.0, 0.05, 54.0), road_material)
+			_add_box_visual("ServiceLaneL", Vector3(-9.0, 0.08, -9.0), Vector3(4.0, 0.16, 54.0), sidewalk_material)
+			_add_box_visual("ServiceLaneR", Vector3(9.0, 0.08, -9.0), Vector3(4.0, 0.16, 54.0), sidewalk_material)
+			for index in range(8):
+				_add_box_visual("ServiceMark_%d" % index, Vector3(-16.0 + float(index) * 4.5, 0.061, -9.0), Vector3(0.12, 0.025, 49.0), accent_material)
+		"safe_passage":
+			_add_box_visual("RiversidePromenade", Vector3(0, 0.025, -8.0), Vector3(20.0, 0.05, 58.0), road_material)
+			_add_box_visual("PromenadeWalkL", Vector3(-11.0, 0.08, -8.0), Vector3(1.2, 0.16, 58.0), sidewalk_material)
+			_add_box_visual("PromenadeWalkR", Vector3(11.0, 0.08, -8.0), Vector3(1.2, 0.16, 58.0), sidewalk_material)
+			_add_box_visual("RiverEdge", Vector3(14.5, 0.12, -8.0), Vector3(5.0, 0.24, 58.0), dark_material)
+			for index in range(9):
+				_add_box_visual("PromenadeMarker_%d" % index, Vector3(-8.0, 0.061, -34.0 + float(index) * 6.5), Vector3(0.12, 0.025, 1.8), accent_material)
 
 func _create_buildings() -> void:
-	var heights := [8.0, 11.0, 9.0, 13.0]
-	if mission_id == "drone_sweep":
-		heights = [12.0, 7.0, 14.0, 9.0]
-	elif mission_id == "evac_route":
-		heights = [6.0, 9.0, 7.0, 10.0]
-	elif mission_id == "power_grid":
-		heights = [14.0, 12.0, 10.0, 15.0]
-	elif mission_id == "safe_passage":
-		heights = [7.0, 8.0, 6.0, 9.0]
-	for side in [-1.0, 1.0]:
+	var heights: Array = [8.0, 11.0, 9.0, 13.0]
+	var side_offsets: Array = [13.0, 13.0]
+	var depth_positions: Array = [-23.0, -7.0, 9.0, 25.0]
+	match mission_id:
+		"drone_sweep":
+			heights = [12.0, 7.0, 14.0, 9.0]
+			side_offsets = [19.0, 19.0]
+			depth_positions = [-27.0, -13.0, 1.0, 15.0]
+		"evac_route":
+			heights = [6.0, 9.0, 7.0, 10.0]
+			side_offsets = [19.0, 19.0]
+			depth_positions = [-28.0, -12.0, 4.0, 20.0]
+		"power_grid":
+			heights = [14.0, 12.0, 10.0, 15.0]
+			side_offsets = [22.0, 22.0]
+			depth_positions = [-28.0, -14.0, 0.0, 14.0]
+		"safe_passage":
+			heights = [7.0, 8.0, 6.0, 9.0]
+			side_offsets = [15.0, 23.0]
+			depth_positions = [-29.0, -14.0, 1.0, 16.0]
+	for side_index in range(2):
+		var side := -1.0 if side_index == 0 else 1.0
 		for index in range(4):
 			var height: float = heights[index]
-			var z_position := -23.0 + float(index) * BUILDING_SPACING
-			var x_position := side * (13.0 if mission_id != "drone_sweep" else 14.0)
+			var z_position: float = depth_positions[index]
+			var x_position := side * float(side_offsets[side_index])
 			var building := StaticBody3D.new()
 			building.name = "DistrictBuilding_%s_%d" % [str(side), index + 1]
 			building.position = Vector3(x_position, height * 0.5, z_position)
@@ -125,7 +164,7 @@ func _create_street_details() -> void:
 		rubble.rotation.y = float(index) * 0.37
 
 func _configure_atmosphere() -> void:
-	var world := get_parent().get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var world := get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if world and world.environment:
 		world.environment.fog_enabled = true
 		world.environment.fog_light_color = Color(0.30, 0.36, 0.42)
