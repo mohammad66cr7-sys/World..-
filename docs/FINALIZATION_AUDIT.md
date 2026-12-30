@@ -69,3 +69,11 @@ Source inventory and dependency review completed. The project is not yet release
 - Preserved operator profile palettes, geometry generation, gear-style branches, and animation logic.
 - Re-fetched the file and verified the material helper and profile-specific finish values.
 - This is a source-level visual refinement; final appearance and performance still need an actual render on a supported device. No APK was built.
+
+
+## Stage 3 — lighting and shadow refinement (2026-12-30)
+
+- Updated `scenes/main.tscn`: slightly raised ambient light energy for improved readability in darker weather/time phases.
+- Refined the directional light shadow bias, normal bias, and maximum shadow distance to improve shadow stability while keeping the existing single directional light.
+- Re-fetched the scene and verified each changed property. Existing mission-specific environment and weather controller remain intact.
+- This is a static scene-file review only; Godot rendering and device performance have not yet been tested. No APK was built.
