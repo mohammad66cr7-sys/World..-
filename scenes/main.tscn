@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scripts/mission_director.gd" id="4_mission"]
 [ext_resource type="Script" path="res://scripts/mission_map_loader.gd" id="5_city"]
+[ext_resource type="Script" path="res://scripts/interior_manager.gd" id="17_interiors"]
 [ext_resource type="PackedScene" path="res://scenes/character_visual.tscn" id="6_character"]
 [ext_resource type="Script" path="res://scripts/training_drone.gd" id="7_drone"]
 [ext_resource type="Script" path="res://scripts/npc_manager.gd" id="8_npc_manager"]
@@ -122,6 +123,9 @@ script = ExtResource("15_collectibles")
 
 [node name="RouteGuidance" type="Node3D" parent="."]
 script = ExtResource("16_route")
+
+[node name="InteriorManager" type="Node" parent="."]
+script = ExtResource("17_interiors")
 
 [node name="TrainingDroneA" type="CharacterBody3D" parent="."]
 position = Vector3(-5, 0.5, -2)
