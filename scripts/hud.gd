@@ -341,6 +341,7 @@ func _refresh_operator_label() -> void:
 	operator_label.text = "OPERATOR  •  " + str(profile["display_name"]) + " / " + str(profile["callsign"])
 
 func toggle_pause() -> void:
+	AudioManager.play_ui()
 	if is_paused:
 		resume_game()
 	else:
