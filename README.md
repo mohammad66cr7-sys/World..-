@@ -24,7 +24,8 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Procedural companion arm and leg movement with idle sway, walk/run cycles and smooth turning
 - Companions briefly pause and face the player when an NPC conversation is shown
 - Five separately loaded mission map scenes with distinct layouts, road plans, building placements, landmark structures, palettes and street dressing
-- Enterable ground-floor buildings with open doorways, walkable interiors, collision-backed room walls and floors, simple furnishings and readable city information terminals
+- Enterable ground-floor buildings with open doorways, walkable interiors, collision-backed room walls and floors, room dividers, seating, cabinets, shelving, archive props, rugs, ceiling fixtures and readable city information terminals
+- Warm/cool interior lighting, building-specific furnishing accents and mission-themed wall notices to make indoor spaces visually distinct
 - Proximity-based interior terminal interaction using keyboard E and the mobile interaction HUD
 - Expanded street presentation with street-facing building windows, window sills, fog atmosphere, lamp-post props, road-edge markers, crosswalk stripes and sidewalk benches
 - Mission-aware dynamic weather cycle: clear, cloudy, rain and fog phases
