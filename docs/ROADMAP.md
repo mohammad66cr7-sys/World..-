@@ -31,7 +31,7 @@
 - [x] Add proximity-based building object interactions: doors, interior lights, public displays, elevator indicators and story plaques
 - [x] Add smooth visual feedback to city interactions with pulsing halos, local light flashes and object response animation
 - [x] Refresh in-game HUD styling with responsive compact-screen layout, readable status panels and clearer touch interaction buttons
-- [x] Refresh in-game HUD styling with responsive compact-screen layout, readable status panels and clearer touch interaction buttons
+- [x] Refresh main menu panels and controls with consistent visual styling and compact-screen sizing
 - [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
