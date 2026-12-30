@@ -57,12 +57,15 @@ func apply_difficulty(level: String) -> void:
 		"easy":
 			move_speed = 5.8
 			run_speed = 7.6
+			acceleration = 15.0
 		"hard":
 			move_speed = 4.8
 			run_speed = 6.5
+			acceleration = 12.0
 		_:
 			move_speed = 5.2
 			run_speed = 7.0
+			acceleration = 14.0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
