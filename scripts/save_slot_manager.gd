@@ -48,6 +48,7 @@ func save_slot(slot_id: int) -> bool:
 	config.set_value("progress", "position", GameProgress.checkpoint_position)
 	config.set_value("progress", "rotation", GameProgress.checkpoint_rotation)
 	config.set_value("progress", "objective_completed", GameProgress.objective_completed)
+	config.set_value("progress", "mission_state", GameProgress.mission_state.duplicate(true))
 	config.set_value("campaign", "unlocked_count", Campaign.unlocked_count)
 	config.set_value("campaign", "completed_ids", Campaign.completed_ids)
 	config.set_value("campaign", "selected_mission", Campaign.selected_mission)
@@ -83,11 +84,13 @@ func load_slot(slot_id: int) -> bool:
 	GameProgress.checkpoint_position = config.get_value("progress", "position", Vector3(0, 1, 5))
 	GameProgress.checkpoint_rotation = config.get_value("progress", "rotation", Vector3.ZERO)
 	GameProgress.objective_completed = bool(config.get_value("progress", "objective_completed", false))
+	var stored_state: Variant = config.get_value("progress", "mission_state", {})
+	GameProgress.mission_state = stored_state if stored_state is Dictionary else {}
 	GameProgress.selected_character = str(config.get_value("slot", "character_id", "vanguard"))
 	GameProgress.difficulty = str(config.get_value("slot", "difficulty", "normal"))
 	GameProgress.active_mission_id = str(config.get_value("slot", "mission_id", "training_sector"))
 	GameProgress.has_progress = true
-	GameProgress.save_progress(GameProgress.checkpoint_position, GameProgress.checkpoint_rotation, GameProgress.objective_completed, GameProgress.selected_character, GameProgress.difficulty, GameProgress.active_mission_id)
+	GameProgress.save_progress(GameProgress.checkpoint_position, GameProgress.checkpoint_rotation, GameProgress.objective_completed, GameProgress.selected_character, GameProgress.difficulty, GameProgress.active_mission_id, GameProgress.mission_state)
 	Campaign.load_data()
 	Progression.load_data()
 	Cosmetics.load_data()
