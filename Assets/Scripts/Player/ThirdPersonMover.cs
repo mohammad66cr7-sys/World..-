@@ -42,7 +42,7 @@ namespace IronShadow
             forward.Normalize(); right.Normalize();
             Vector3 move = forward * input.y + right * input.x;
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-            if (mobileInput != null && mobileInput.JumpPressed) TryJump();
+            if (mobileInput != null && mobileInput.ConsumeJump()) TryJump();
             verticalVelocity += gravity * Time.deltaTime;
             float speed = sprint ? sprintSpeed : moveSpeed;
             controller.Move((move * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
