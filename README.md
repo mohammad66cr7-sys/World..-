@@ -28,6 +28,7 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Warm/cool interior lighting, building-specific furnishing accents and mission-themed wall notices to make indoor spaces visually distinct
 - Proximity-based interior terminal interaction using keyboard E and the mobile interaction HUD
 - Expanded street presentation with street-facing building windows, window sills, fog atmosphere, lamp-post props, road-edge markers, crosswalk stripes and sidewalk benches
+- Added emissive facade panels and building directory signs, reflective lane studs, painted curb accents, compact sidewalk planters and mission-specific district wayfinding signs
 - Mission-aware dynamic weather cycle: clear, cloudy, rain and fog phases
 - Lightweight CPUParticles3D rain, gradual fog-density and ambient-light transitions, and changing directional-light intensity
 - Continuous day/night cycle with dawn, daylight, sunset and night lighting transitions
