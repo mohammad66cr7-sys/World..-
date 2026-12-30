@@ -20,6 +20,7 @@ func _ready() -> void:
 	hud.interact_requested.connect(npc_manager.interact)
 	player.interaction_requested.connect(npc_manager.interact)
 	hud.connect("character_selected", Callable(player, "apply_character"))
+	hud.connect("character_selected", Callable(companion_manager, "setup_for_operator"))
 	hud.connect("training_pulse_requested", Callable(player, "use_training_pulse"))
 	player.shield_changed.connect(hud.set_shield)
 	player.pulse_feedback.connect(hud.set_feedback)
