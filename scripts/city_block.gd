@@ -15,9 +15,11 @@ var accent_material: StandardMaterial3D
 func _ready() -> void:
 	mission_id = Campaign.selected_mission
 	_create_materials()
+	_configure_atmosphere()
 	_create_road()
 	_create_buildings()
 	_create_street_details()
+	_create_street_furniture()
 	_create_mission_landmarks()
 
 func _create_materials() -> void:
@@ -77,9 +79,9 @@ func _create_buildings() -> void:
 			shape.size = mesh.size
 			collision.shape = shape
 			building.add_child(collision)
-			_add_windows(building, height)
+			_add_windows(building, height, side)
 
-func _add_windows(building: StaticBody3D, height: float) -> void:
+func _add_windows(building: StaticBody3D, height: float, street_side: float) -> void:
 	var floors := int(height / 2.8)
 	for floor_index in range(floors):
 		for window_index in range(2):
@@ -91,6 +93,22 @@ func _add_windows(building: StaticBody3D, height: float) -> void:
 			window.position = Vector3(-1.7 + float(window_index) * 3.4, -height * 0.5 + 1.8 + float(floor_index) * 2.5, BUILDING_DEPTH * 0.5 + 0.045)
 			building.add_child(window)
 
+			var street_window := MeshInstance3D.new()
+			var street_pane := BoxMesh.new()
+			street_pane.size = Vector3(0.07, 0.85, 1.15)
+			street_window.mesh = street_pane
+			street_window.material_override = window_material
+			street_window.position = Vector3(-street_side * (BUILDING_WIDTH * 0.5 + 0.045), -height * 0.5 + 1.8 + float(floor_index) * 2.5, -2.0 + float(window_index) * 4.0)
+			building.add_child(street_window)
+
+			var sill := MeshInstance3D.new()
+			var sill_mesh := BoxMesh.new()
+			sill_mesh.size = Vector3(0.10, 0.10, 1.35)
+			sill.mesh = sill_mesh
+			sill.material_override = dark_material
+			sill.position = street_window.position + Vector3(-street_side * 0.035, -0.49, 0)
+			building.add_child(sill)
+
 func _create_street_details() -> void:
 	var count := 8 if mission_id == "training_sector" else (5 if mission_id == "drone_sweep" else 10)
 	for index in range(count):
@@ -99,6 +117,41 @@ func _create_street_details() -> void:
 		var rubble_size := Vector3(0.8 + float(index % 3) * 0.35, 0.45, 0.7)
 		var rubble := _add_box_visual("StreetDebris_%d" % index, Vector3(side * 7.0, 0.3, z_position), rubble_size, dark_material)
 		rubble.rotation.y = float(index) * 0.37
+
+func _configure_atmosphere() -> void:
+	var world := get_parent().get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world and world.environment:
+		world.environment.fog_enabled = true
+		world.environment.fog_light_color = Color(0.30, 0.36, 0.42)
+		world.environment.fog_density = 0.006
+		world.environment.fog_sky_affect = 0.35
+
+func _create_street_furniture() -> void:
+	for index in range(6):
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var z_position := -25.0 + float(index) * 10.0
+		var x_position := side * 5.65
+		_add_box_visual("LampPost_%d" % index, Vector3(x_position, 1.65, z_position), Vector3(0.12, 3.3, 0.12), dark_material)
+		_add_box_visual("LampArm_%d" % index, Vector3(x_position - side * 0.28, 3.18, z_position), Vector3(0.58, 0.10, 0.10), dark_material)
+		_add_box_visual("LampHead_%d" % index, Vector3(x_position - side * 0.52, 3.10, z_position), Vector3(0.42, 0.14, 0.30), accent_material)
+		_add_box_visual("LampBase_%d" % index, Vector3(x_position, 0.28, z_position), Vector3(0.34, 0.48, 0.34), dark_material)
+
+	for index in range(8):
+		var z_position := -27.0 + float(index) * 7.2
+		_add_box_visual("RoadEdgeMarker_%d" % index, Vector3(-5.35, 0.13, z_position), Vector3(0.12, 0.18, 0.70), accent_material)
+		_add_box_visual("RoadEdgeMarkerR_%d" % index, Vector3(5.35, 0.13, z_position), Vector3(0.12, 0.18, 0.70), accent_material)
+
+	for index in range(3):
+		var z_position := 15.0 + float(index) * 2.0
+		_add_box_visual("CrosswalkStripe_%d" % index, Vector3(0, 0.075, z_position), Vector3(8.5, 0.025, 0.22), sidewalk_material)
+
+	for side in [-1.0, 1.0]:
+		var bench_position := Vector3(side * 6.25, 0.48, 9.0)
+		_add_box_visual("BenchSeat_%s" % str(side), bench_position, Vector3(1.45, 0.12, 0.42), dark_material)
+		_add_box_visual("BenchBack_%s" % str(side), bench_position + Vector3(0, 0.42, 0.18), Vector3(1.45, 0.58, 0.10), concrete_material)
+		for leg_side in [-1.0, 1.0]:
+			_add_box_visual("BenchLeg_%s_%s" % [str(side), str(leg_side)], bench_position + Vector3(leg_side * 0.55, -0.25, 0), Vector3(0.10, 0.50, 0.10), dark_material)
+
 
 func _create_mission_landmarks() -> void:
 	match mission_id:
