@@ -28,6 +28,9 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Two additional campaign chapters: POWER GRID (municipal service check) and SAFE PASSAGE (community route guidance)
 - Mission-specific NPC dialogue and story briefings for all five chapters
 - Three nearby municipal control panels with visual verified states and keyboard/touch interaction in POWER GRID
+- Three randomly selected optional civic activities per mission, including supply checks, public notices, street-light reports and help-point checks
+- Optional activity completion grants 35 XP and persists separately for each campaign mission
+- Shared interaction priority for mission panels, optional activities and nearby NPCs
 - Extraction remains locked until all three POWER GRID panels are checked
 - Training drones only appear in the signal-sweep mission
 - Three distinct procedural operator silhouettes: KAI's reinforced armour, NOVA's lightweight recon visor/comms kit, and ROOK's support pack and utility pouches
