@@ -4,7 +4,9 @@ const SAVE_PATH := "user://iron_shadow_campaign.cfg"
 const MISSIONS := [
 	{"id":"training_sector","title":"TRAINING SECTOR","brief":"Reach the marked extraction zone and secure the training area.","reward":100},
 	{"id":"drone_sweep","title":"SIGNAL SWEEP","brief":"Deactivate the three training drones, then reach the extraction marker.","reward":150},
-	{"id":"evac_route","title":"EVACUATION ROUTE","brief":"Cross the city block and reach the final evacuation marker.","reward":200}
+	{"id":"evac_route","title":"EVACUATION ROUTE","brief":"Cross the city block and reach the final evacuation marker.","reward":200},
+	{"id":"power_grid","title":"POWER GRID","brief":"Inspect the municipal power district and reach the restored control point.","reward":250},
+	{"id":"safe_passage","title":"SAFE PASSAGE","brief":"Guide the community group along the marked route to the safe meeting point.","reward":300}
 ]
 
 var unlocked_count := 1
