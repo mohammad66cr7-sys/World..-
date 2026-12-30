@@ -56,7 +56,7 @@ namespace IronShadow
             if (!visible) return;
             Styles();
             float w = Mathf.Min(440f, Screen.width - 32f);
-            float h = settingsOpen ? 300f : 510f;
+            float h = settingsOpen ? 300f : Mathf.Min(590f, Screen.height - 24f);
             Rect panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             GUI.Box(panel, GUIContent.none);
             GUILayout.BeginArea(new Rect(panel.x + 22f, panel.y + 18f, panel.width - 44f, panel.height - 36f));
@@ -67,7 +67,7 @@ namespace IronShadow
                 GUILayout.Label("SETTINGS", heading);
                 GUILayout.Label("Controls: left side to move, right side to look, lower-right tap to jump. ESC opens or closes this menu.", body);
                 GUILayout.Space(18f);
-                if (GUILayout.Button("BACK", button)) settingsOpen = false;
+                if (GUILayout.Button("BACK", button)) { AudioDirector.PlayUi(); settingsOpen = false; }
             }
             else
             {
@@ -97,6 +97,7 @@ namespace IronShadow
                 GUILayout.Space(12f);
                 if (GUILayout.Button("START MISSION", button))
                 {
+                    AudioDirector.PlayUi();
                     if (campaign != null && mission != null)
                     {
                         campaign.SelectMission(mission.SelectedMission);
@@ -106,8 +107,8 @@ namespace IronShadow
                     visible = false;
                     Time.timeScale = 1f;
                 }
-                if (GUILayout.Button("SETTINGS", button)) settingsOpen = true;
-                if (campaign != null) { int level = campaign.GetOperatorUpgrade(campaign.SelectedOperator); GUILayout.Label("OPERATOR UPGRADE  //  RANK " + level + "/5  //  POINTS " + campaign.Data.upgradePoints, body); if (GUILayout.Button("UPGRADE SELECTED OPERATOR", button)) campaign.UpgradeSelectedOperator(); GUILayout.Label("ACHIEVEMENTS  " + campaign.AchievementCount + " / 5", body); } GUILayout.Label("ESC  //  PAUSE", body);
+                if (GUILayout.Button("SETTINGS", button)) { AudioDirector.PlayUi(); settingsOpen = true; }
+                if (campaign != null) { int level = campaign.GetOperatorUpgrade(campaign.SelectedOperator); GUILayout.Label("OPERATOR UPGRADE  //  RANK " + level + "/5  //  POINTS " + campaign.Data.upgradePoints, body); if (GUILayout.Button("UPGRADE SELECTED OPERATOR", button)) { AudioDirector.PlayUi(); campaign.UpgradeSelectedOperator(); } GUILayout.Label("ACHIEVEMENTS  " + campaign.AchievementCount + " / 5", body); } GUILayout.Label("ESC  //  PAUSE", body);
             }
             GUILayout.EndArea();
         }
