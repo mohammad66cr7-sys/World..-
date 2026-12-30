@@ -1,0 +1,38 @@
+extends Node
+
+const SAVE_PATH := "user://iron_shadow_settings.cfg"
+var selected_character := "vanguard"
+var difficulty := "normal"
+var graphics_quality := "high"
+var master_volume := 0.8
+
+func _ready() -> void:
+	load_settings()
+	_apply_volume()
+
+func save_settings() -> void:
+	var config := ConfigFile.new()
+	config.set_value("game", "selected_character", selected_character)
+	config.set_value("game", "difficulty", difficulty)
+	config.set_value("game", "graphics_quality", graphics_quality)
+	config.set_value("game", "master_volume", master_volume)
+	config.save(SAVE_PATH)
+
+func load_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return
+	selected_character = str(config.get_value("game", "selected_character", "vanguard"))
+	difficulty = str(config.get_value("game", "difficulty", "normal"))
+	graphics_quality = str(config.get_value("game", "graphics_quality", "high"))
+	master_volume = float(config.get_value("game", "master_volume", 0.8))
+
+func set_volume(value: float) -> void:
+	master_volume = clampf(value, 0.0, 1.0)
+	_apply_volume()
+	save_settings()
+
+func _apply_volume() -> void:
+	var bus := AudioServer.get_bus_index("Master")
+	if bus >= 0:
+		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(master_volume, 0.001)))
