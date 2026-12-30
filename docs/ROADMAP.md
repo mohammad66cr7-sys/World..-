@@ -35,6 +35,7 @@
 - [x] Redesign mission select as responsive scrollable cards with briefing summaries, locked/available/completed states, XP rewards and campaign progress
 - [x] Reorganize settings into responsive scrollable cards for difficulty, graphics quality and master volume, with explanatory text and live volume feedback
 - [x] Redesign operator selection as scrollable KAI, NOVA and ROOK profile cards with descriptions and selected-state feedback
+- [x] Refresh in-game pause menu with responsive scrolling, mission/operator context, quick settings and save-before-exit guidance
 - [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
