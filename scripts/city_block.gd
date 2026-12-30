@@ -115,7 +115,7 @@ func _create_buildings() -> void:
 			add_child(building)
 			_create_building_shell(building, height, side, concrete_material if index % 2 == 0 else dark_material)
 			_add_windows(building, height, side)
-			_create_interior_furnishing(building, side, index)
+			_create_interior_furnishing(building, side, index, height)
 
 
 func _create_building_shell(building: Node3D, height: float, street_side: float, wall_material: Material) -> void:
@@ -133,17 +133,17 @@ func _create_building_shell(building: Node3D, height: float, street_side: float,
 	_add_room_piece(building, "EntranceWallRight", Vector3(entrance_x, -height * 0.5 + room_height * 0.5, 2.7), Vector3(wall_thickness, room_height, 3.6), wall_material)
 	_add_room_piece(building, "UpperBuildingVolume", Vector3(0, -height * 0.5 + room_height + maxf((height - room_height) * 0.5, 0.1), 0), Vector3(BUILDING_WIDTH, maxf(height - room_height, 0.2), BUILDING_DEPTH), wall_material)
 
-func _create_interior_furnishing(building: Node3D, street_side: float, building_index: int) -> void:
+func _create_interior_furnishing(building: Node3D, street_side: float, building_index: int, building_height: float) -> void:
 	var desk_material := _material(Color(0.20, 0.25, 0.28))
 	var terminal_material := _material(Color(0.12, 0.68, 0.78), 1.3)
-	var interior_y := -1.15
+	var interior_y := -building_height * 0.5 + 1.0
 	_add_box_visual_on(building, "InteriorDesk", Vector3(0, interior_y, 0.65), Vector3(2.0, 0.16, 0.8), desk_material)
 	_add_box_visual_on(building, "InteriorDeskLegA", Vector3(-0.75, interior_y - 0.55, 0.65), Vector3(0.12, 1.0, 0.12), dark_material)
 	_add_box_visual_on(building, "InteriorDeskLegB", Vector3(0.75, interior_y - 0.55, 0.65), Vector3(0.12, 1.0, 0.12), dark_material)
 	_add_box_visual_on(building, "InteriorDisplay", Vector3(0, interior_y + 0.52, 0.30), Vector3(0.95, 0.62, 0.10), terminal_material)
 	var terminal := Area3D.new()
 	terminal.name = "InteriorTerminal_%d" % building_index
-	terminal.position = Vector3(0, -height_floor_offset(), 0.1)
+	terminal.position = Vector3(0, -building_height * 0.5 + 1.25, 0.1)
 	terminal.add_to_group("interior_terminals")
 	var shape_node := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
@@ -154,14 +154,11 @@ func _create_interior_furnishing(building: Node3D, street_side: float, building_
 	building.add_child(terminal)
 	var sign := Label3D.new()
 	sign.text = _interior_terminal_title(building_index)
-	sign.position = Vector3(0, 0.45, -1.0)
+	sign.position = Vector3(0, -building_height * 0.5 + 1.8, -1.0)
 	sign.font_size = 18
 	sign.modulate = Color(0.70, 0.90, 0.96)
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	building.add_child(sign)
-
-func height_floor_offset() -> float:
-	return 1.25
 
 func _interior_terminal_title(index: int) -> String:
 	var titles := ["CITY ARCHIVE", "SERVICE DIRECTORY", "COMMUNITY BULLETIN", "POWER STATUS", "ROUTE INFORMATION", "MAINTENANCE LOG", "WEATHER DESK", "VISITOR REGISTER"]
