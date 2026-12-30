@@ -27,7 +27,7 @@
 - [ ] Character-specific models, equipment, voices, and abilities
 - [x] Mission story briefings, character dialogue and saved narrative response choices
 - [ ] Multi-scene branching dialogue and story cinematics
-- [ ] Expanded NPC behaviors and encounter variety
+- [x] Mission-specific NPCs, proximity interaction, dialogue prompts and mobile interaction button\n- [ ] Expanded NPC behaviors and encounter variety
 - [ ] Cosmetic unlocks and expanded save slots
 
 ## Milestone 4 — Content and polish
