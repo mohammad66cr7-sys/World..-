@@ -8,6 +8,7 @@ extends Node3D
 @onready var npc_manager: Node = $NPCManager
 @onready var companion_manager: Node3D = $CompanionManager
 @onready var vehicle_manager: Node3D = $VehicleManager
+@onready var interactable_manager: Node3D = $InteractableManager
 
 var autosave_elapsed := 0.0
 const AUTOSAVE_INTERVAL := 12.0
@@ -23,7 +24,10 @@ func _ready() -> void:
 	hud.vehicle_toggle_requested.connect(vehicle_manager.toggle_vehicle)
 	vehicle_manager.prompt_changed.connect(hud.set_vehicle_prompt)
 	vehicle_manager.feedback.connect(hud.set_feedback)
-	player.interaction_requested.connect(npc_manager.interact)
+	interactable_manager.prompt_changed.connect(hud.set_interaction_prompt)
+	interactable_manager.panel_activated.connect(_on_panel_activated)
+	player.interaction_requested.connect(_on_interaction_requested)
+	hud.interact_requested.connect(_on_interaction_requested)
 	hud.connect("character_selected", Callable(player, "apply_character"))
 	hud.connect("character_selected", Callable(companion_manager, "setup_for_operator"))
 	hud.connect("training_pulse_requested", Callable(player, "use_training_pulse"))
@@ -66,6 +70,15 @@ func _process(delta: float) -> void:
 	if autosave_elapsed >= AUTOSAVE_INTERVAL and not get_tree().paused:
 		autosave_elapsed = 0.0
 		_save_progress()
+
+func _on_interaction_requested() -> void:
+	if interactable_manager.has_nearby_panel():
+		interactable_manager.interact()
+	else:
+		npc_manager.interact()
+
+func _on_panel_activated(_panel_id: String, detail: String) -> void:
+	hud.set_feedback("PANEL VERIFIED • " + detail)
 
 func _on_drone_disabled() -> void:
 	Progression.add_experience(40)
