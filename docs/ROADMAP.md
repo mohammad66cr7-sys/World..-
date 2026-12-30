@@ -19,8 +19,8 @@
 - [x] Mission unlocks, completion status and XP rewards
 - [x] Mission objective and extraction flow
 - [ ] Godot editor/runtime validation of mission flow and mobile UI
-- [x] Mission-specific district palettes, landmark structures and street dressing for all five campaign missions
-- [ ] Further expand each mission into a separately authored scene with unique traversal and encounter beats
+- [x] Five separate mission map scenes with unique road layouts, building placement, landmark structures and district dressing
+- [ ] Expand each mission map with unique traversal routes, encounter beats and authored set pieces
 - [x] Expanded procedural street dressing, street-facing facade windows, lamp posts, crosswalks, road-edge markers and benches
 - [ ] Replace prototype geometry with detailed art assets
 
