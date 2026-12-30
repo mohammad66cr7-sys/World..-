@@ -6,6 +6,7 @@ var difficulty_option: OptionButton
 var difficulty_info: Label
 var graphics_option: OptionButton
 var volume_slider: HSlider
+var volume_value_label: Label
 var menu_column: VBoxContainer
 var menu_shell: PanelContainer
 var menu_title: Label
@@ -268,38 +269,75 @@ func _show_achievements() -> void:
 	_refresh_achievements()
 
 func _build_settings() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 330)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_panel.add_child(scroll)
 	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = minf(500.0, get_viewport_rect().size.x - 64.0)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 12)
-	settings_panel.add_child(column)
+	scroll.add_child(column)
 	_add_label(column, "GAME SETTINGS")
-	_add_label(column, "DIFFICULTY")
+	_add_label(column, "Adjust the campaign experience and device presentation.")
+	var difficulty_card := PanelContainer.new()
+	column.add_child(difficulty_card)
+	var difficulty_content := VBoxContainer.new()
+	difficulty_content.add_theme_constant_override("separation", 6)
+	difficulty_card.add_child(difficulty_content)
+	_add_label(difficulty_content, "DIFFICULTY")
+	var difficulty_note := Label.new()
+	difficulty_note.text = "Changes challenge duration and mission reward bonuses."
+	difficulty_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	difficulty_content.add_child(difficulty_note)
 	difficulty_option = OptionButton.new()
+	difficulty_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	difficulty_option.add_item("Easy", 0)
 	difficulty_option.add_item("Normal", 1)
 	difficulty_option.add_item("Hard", 2)
 	difficulty_option.select(_difficulty_index(GameSettings.difficulty))
 	difficulty_option.item_selected.connect(_on_difficulty_changed)
-	column.add_child(difficulty_option)
+	difficulty_content.add_child(difficulty_option)
 	difficulty_info = Label.new()
 	difficulty_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(difficulty_info)
+	difficulty_content.add_child(difficulty_info)
 	_refresh_difficulty_info()
-	_add_label(column, "GRAPHICS QUALITY")
+	var graphics_card := PanelContainer.new()
+	column.add_child(graphics_card)
+	var graphics_content := VBoxContainer.new()
+	graphics_content.add_theme_constant_override("separation", 6)
+	graphics_card.add_child(graphics_content)
+	_add_label(graphics_content, "GRAPHICS QUALITY")
+	var graphics_note := Label.new()
+	graphics_note.text = "Lower settings may help performance on less powerful devices."
+	graphics_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	graphics_content.add_child(graphics_note)
 	graphics_option = OptionButton.new()
+	graphics_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	graphics_option.add_item("Low", 0)
 	graphics_option.add_item("Medium", 1)
 	graphics_option.add_item("High", 2)
 	graphics_option.select(_graphics_index(GameSettings.graphics_quality))
 	graphics_option.item_selected.connect(_on_graphics_changed)
-	column.add_child(graphics_option)
-	_add_label(column, "MASTER VOLUME")
+	graphics_content.add_child(graphics_option)
+	var audio_card := PanelContainer.new()
+	column.add_child(audio_card)
+	var audio_content := VBoxContainer.new()
+	audio_content.add_theme_constant_override("separation", 6)
+	audio_card.add_child(audio_content)
+	_add_label(audio_content, "MASTER VOLUME")
+	volume_value_label = Label.new()
+	volume_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	audio_content.add_child(volume_value_label)
 	volume_slider = HSlider.new()
 	volume_slider.min_value = 0.0
 	volume_slider.max_value = 1.0
 	volume_slider.step = 0.05
+	volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	volume_slider.value = GameSettings.master_volume
 	volume_slider.value_changed.connect(_on_volume_changed)
-	column.add_child(volume_slider)
+	audio_content.add_child(volume_slider)
+	_refresh_volume_label()
 	_add_back_button(column)
 
 func _build_upgrades() -> void:
@@ -665,6 +703,11 @@ func _on_graphics_changed(index: int) -> void:
 
 func _on_volume_changed(value: float) -> void:
 	GameSettings.set_volume(value)
+	_refresh_volume_label()
+
+func _refresh_volume_label() -> void:
+	if is_instance_valid(volume_value_label):
+		volume_value_label.text = "%d%%" % roundi(GameSettings.master_volume * 100.0)
 
 func _difficulty_index(value: String) -> int:
 	return {"easy": 0, "normal": 1, "hard": 2}.get(value, 1)
