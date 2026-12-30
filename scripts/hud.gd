@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal character_selected(profile_id: String)
+signal training_pulse_requested
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 
@@ -11,6 +12,8 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 var selected_profile := "vanguard"
 var selection_buttons: Dictionary = {}
 var operator_label: Label
+var shield_label: Label
+var feedback_label: Label
 var pause_overlay: Control
 var mobile_controls: Control
 var graphics_option: OptionButton
@@ -24,6 +27,7 @@ func _ready() -> void:
 	_build_character_selector()
 	_build_pause_button()
 	_build_pause_overlay()
+	_build_combat_hud()
 	_refresh_operator_label()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -41,11 +45,9 @@ func _build_character_selector() -> void:
 	panel.offset_right = -24.0
 	panel.offset_bottom = 92.0
 	add_child(panel)
-
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	panel.add_child(row)
-
 	for profile_id in ["vanguard", "recon", "support"]:
 		var profile := CharacterRoster.get_profile(profile_id)
 		var button := Button.new()
@@ -70,6 +72,40 @@ func _build_pause_button() -> void:
 	button.pressed.connect(toggle_pause)
 	add_child(button)
 
+func _build_combat_hud() -> void:
+	var panel := PanelContainer.new()
+	panel.name = "TrainingStatus"
+	panel.anchor_left = 0.0
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 24.0
+	panel.offset_top = -112.0
+	panel.offset_right = 250.0
+	panel.offset_bottom = -24.0
+	add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 5)
+	panel.add_child(column)
+	shield_label = Label.new()
+	shield_label.text = "SHIELD  100%"
+	column.add_child(shield_label)
+	feedback_label = Label.new()
+	feedback_label.text = "TRAINING SYSTEM READY"
+	column.add_child(feedback_label)
+	var pulse_button := Button.new()
+	pulse_button.text = "TRAINING PULSE  [F]"
+	pulse_button.custom_minimum_size.y = 42
+	pulse_button.pressed.connect(func(): training_pulse_requested.emit())
+	column.add_child(pulse_button)
+
+func set_shield(value: float) -> void:
+	if is_instance_valid(shield_label):
+		shield_label.text = "SHIELD  " + str(roundi(value)) + "%"
+
+func set_feedback(message: String) -> void:
+	if is_instance_valid(feedback_label):
+		feedback_label.text = message
+
 func _build_pause_overlay() -> void:
 	pause_overlay = Control.new()
 	pause_overlay.name = "PauseOverlay"
@@ -77,44 +113,35 @@ func _build_pause_overlay() -> void:
 	pause_overlay.visible = false
 	pause_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(pause_overlay)
-
 	var shade := ColorRect.new()
 	shade.color = Color(0.015, 0.025, 0.04, 0.88)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.add_child(shade)
-
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.add_child(center)
-
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(minf(440.0, get_viewport_rect().size.x - 36.0), 0)
 	center.add_child(panel)
-
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	panel.add_child(column)
-
 	var title := Label.new()
 	title.text = "OPERATION PAUSED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 25)
 	column.add_child(title)
-
 	var resume := Button.new()
 	resume.text = "RESUME OPERATION"
 	resume.custom_minimum_size.y = 48
 	resume.pressed.connect(resume_game)
 	column.add_child(resume)
-
 	var settings_title := Label.new()
 	settings_title.text = "QUICK SETTINGS"
 	column.add_child(settings_title)
-
 	var graphics_label := Label.new()
 	graphics_label.text = "GRAPHICS QUALITY"
 	column.add_child(graphics_label)
-
 	graphics_option = OptionButton.new()
 	graphics_option.add_item("Low", 0)
 	graphics_option.add_item("Medium", 1)
@@ -122,11 +149,9 @@ func _build_pause_overlay() -> void:
 	graphics_option.select(_graphics_index(GameSettings.graphics_quality))
 	graphics_option.item_selected.connect(_on_graphics_changed)
 	column.add_child(graphics_option)
-
 	var volume_label := Label.new()
 	volume_label.text = "MASTER VOLUME"
 	column.add_child(volume_label)
-
 	volume_slider = HSlider.new()
 	volume_slider.min_value = 0.0
 	volume_slider.max_value = 1.0
@@ -134,7 +159,6 @@ func _build_pause_overlay() -> void:
 	volume_slider.value = GameSettings.master_volume
 	volume_slider.value_changed.connect(_on_volume_changed)
 	column.add_child(volume_slider)
-
 	var menu_button := Button.new()
 	menu_button.text = "SAVE & RETURN TO MAIN MENU"
 	menu_button.custom_minimum_size.y = 44
