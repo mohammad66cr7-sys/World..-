@@ -9,6 +9,8 @@ var objective_description := ""
 var completed := false
 var drones_required := 3
 var drones_disabled := 0
+var control_panels_required := 3
+var control_panels_activated := 0
 var extraction_reached := false
 
 func _ready() -> void:
@@ -18,6 +20,7 @@ func start_mission(mission_id: String) -> void:
 	current_mission_id = mission_id
 	completed = false
 	drones_disabled = 0
+	control_panels_activated = 0
 	extraction_reached = false
 	var mission := Campaign.get_mission(mission_id)
 	match mission_id:
@@ -28,8 +31,8 @@ func start_mission(mission_id: String) -> void:
 			current_objective = "Reach the evacuation marker"
 			objective_description = "Cross the city block and reach the final evacuation marker."
 		"power_grid":
-			current_objective = "Reach the power control point"
-			objective_description = "Follow the illuminated municipal markers to the control point and confirm the district status."
+			current_objective = "Verify municipal control panels"
+			objective_description = "Inspect all three marked control panels, then return to the extraction marker."
 		"safe_passage":
 			current_objective = "Guide the group to the safe meeting point"
 			objective_description = "Stay on the marked community route and reach the designated safe meeting point."
@@ -54,6 +57,16 @@ func register_drone_disabled() -> void:
 		objective_description = "All training drones are disabled. Proceed to the marked extraction zone."
 		objective_changed.emit(current_objective, objective_description)
 
+func register_panel_activated(_panel_id: String, _detail: String) -> void:
+	if completed or current_mission_id != "power_grid":
+		return
+	control_panels_activated = mini(control_panels_activated + 1, control_panels_required)
+	objective_changed.emit("Control panels: %d/%d" % [control_panels_activated, control_panels_required], "Inspect all three municipal panels, then return to the extraction marker.")
+	if control_panels_activated >= control_panels_required:
+		current_objective = "Return to the extraction marker"
+		objective_description = "All municipal control panels are verified. Return to the marked extraction zone."
+		objective_changed.emit(current_objective, objective_description)
+
 func restore_completed(value: bool) -> void:
 	completed = value
 	_emit_current_objective()
@@ -63,6 +76,9 @@ func complete_at_extraction() -> void:
 		return
 	if current_mission_id == "drone_sweep" and drones_disabled < drones_required:
 		objective_changed.emit("Training drones: %d/%d" % [drones_disabled, drones_required], "Deactivate all three training drones before extraction.")
+		return
+	if current_mission_id == "power_grid" and control_panels_activated < control_panels_required:
+		objective_changed.emit("Control panels: %d/%d" % [control_panels_activated, control_panels_required], "Verify all three municipal control panels before extraction.")
 		return
 	completed = true
 	_emit_current_objective()
