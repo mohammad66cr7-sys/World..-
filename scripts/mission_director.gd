@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 	if completed or not challenge_active or challenge_resolved:
 		return
 	mission_elapsed += delta
-	var limit := int(CHALLENGE_LIMITS.get(current_mission_id, 240))
+	var limit := _get_time_limit()
 	challenge_status_changed.emit(maxi(0, limit - int(mission_elapsed)), limit, true)
 	if mission_elapsed >= float(limit):
 		challenge_active = false
@@ -93,7 +93,7 @@ func restore_completed(value: bool) -> void:
 	challenge_active = not value
 	challenge_resolved = value
 	_emit_current_objective()
-	challenge_status_changed.emit(0, int(CHALLENGE_LIMITS.get(current_mission_id, 240)), not value)
+	challenge_status_changed.emit(0, _get_time_limit(), not value)
 
 func complete_at_extraction() -> void:
 	if completed:
@@ -104,12 +104,16 @@ func complete_at_extraction() -> void:
 	if current_mission_id == "power_grid" and control_panels_activated < control_panels_required:
 		objective_changed.emit("Control panels: %d/%d" % [control_panels_activated, control_panels_required], "Verify all three municipal control panels before extraction.")
 		return
-	var limit := int(CHALLENGE_LIMITS.get(current_mission_id, 240))
+	var limit := _get_time_limit()
 	var challenge_success := challenge_active and not challenge_resolved and mission_elapsed <= float(limit)
 	challenge_resolved = true
 	challenge_active = false
 	completed = true
 	challenge_status_changed.emit(maxi(0, limit - int(mission_elapsed)), limit, false)
-	challenge_completed.emit(challenge_success, CHALLENGE_BONUS_XP if challenge_success else 0)
+	challenge_completed.emit(challenge_success, GameSettings.get_time_challenge_bonus() if challenge_success else 0)
 	_emit_current_objective()
 	mission_completed.emit(Campaign.get_mission(current_mission_id)["title"])
+
+func _get_time_limit() -> int:
+	var base_limit := int(CHALLENGE_LIMITS.get(current_mission_id, 240))
+	return maxi(60, roundi(float(base_limit) * GameSettings.get_mission_time_multiplier()))
