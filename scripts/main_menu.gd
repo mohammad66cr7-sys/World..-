@@ -3,6 +3,7 @@ extends Control
 const GAME_SCENE := "res://scenes/main.tscn"
 var selected_character := "vanguard"
 var difficulty_option: OptionButton
+var difficulty_info: Label
 var graphics_option: OptionButton
 var volume_slider: HSlider
 var menu_column: VBoxContainer
@@ -138,6 +139,10 @@ func _build_settings() -> void:
 	difficulty_option.select(_difficulty_index(GameSettings.difficulty))
 	difficulty_option.item_selected.connect(_on_difficulty_changed)
 	column.add_child(difficulty_option)
+	difficulty_info = Label.new()
+	difficulty_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(difficulty_info)
+	_refresh_difficulty_info()
 	_add_label(column, "GRAPHICS QUALITY")
 	graphics_option = OptionButton.new()
 	graphics_option.add_item("Low", 0)
@@ -456,6 +461,16 @@ func _launch_mission(id: String) -> void:
 func _on_difficulty_changed(index: int) -> void:
 	GameSettings.difficulty = ["easy", "normal", "hard"][index]
 	GameSettings.save_settings()
+	_refresh_difficulty_info()
+
+func _refresh_difficulty_info() -> void:
+	if not is_instance_valid(difficulty_info):
+		return
+	var time_percent := roundi((GameSettings.get_mission_time_multiplier() - 1.0) * 100.0)
+	var reward_percent := roundi((GameSettings.get_mission_reward_multiplier() - 1.0) * 100.0)
+	var time_text := "+%d%%" % time_percent if time_percent >= 0 else "%d%%" % time_percent
+	var reward_text := "+%d%%" % reward_percent if reward_percent >= 0 else "%d%%" % reward_percent
+	difficulty_info.text = "%s: CHALLENGE TIME %s  •  MISSION XP %s  •  TIME BONUS %d XP" % [GameSettings.get_difficulty_name(), time_text, reward_text, GameSettings.get_time_challenge_bonus()]
 
 func _on_graphics_changed(index: int) -> void:
 	GameSettings.graphics_quality = ["low", "medium", "high"][index]
