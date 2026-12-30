@@ -7,7 +7,10 @@
 - [x] Camera perspective toggle foundation
 - [x] First mission objective framework
 - [x] Mission HUD and visible extraction marker
-- [ ] Touch controls and UI polish
+- [x] Virtual touch joystick for movement
+- [x] Touch-drag camera look
+- [x] Jump and camera toggle touch buttons
+- [ ] Responsive layout and in-engine touch validation
 - [ ] Godot editor/runtime validation
 
 ## Milestone 2 — Vertical slice
