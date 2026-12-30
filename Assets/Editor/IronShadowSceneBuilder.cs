@@ -26,6 +26,7 @@ namespace IronShadow.Editor
             RenderSettings.fogStartDistance = 45f;
             RenderSettings.fogEndDistance = 125f;
             CreateCityEnvironment();
+            CreateBuildingInterior();
 
             var player = new GameObject("Player_Operator");
             player.transform.position = new Vector3(0f, 1f, 0f);
@@ -46,6 +47,14 @@ namespace IronShadow.Editor
             light.type = LightType.Directional;
             light.intensity = 1.1f;
             lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            var rainObject = new GameObject("Greybridge_Rain");
+            var rain = rainObject.AddComponent<ParticleSystem>();
+            var main = rain.main;
+            main.startLifetime = 1.8f; main.startSpeed = 18f; main.startSize = 0.045f;
+            main.maxParticles = 1800; main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = rain.emission; emission.rateOverTime = 0f;
+            var shape = rain.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(55f, 1f, 70f);
+            rainObject.transform.position = new Vector3(0f, 18f, 24f);
 
             var systems = new GameObject("GameSystems");
             systems.AddComponent<IronShadow.MobileInput>();
@@ -54,6 +63,7 @@ namespace IronShadow.Editor
             systems.AddComponent<IronShadow.MissionHud>();
             systems.AddComponent<IronShadow.GameMenu>();
             systems.AddComponent<IronShadow.MissionNavigator>();
+            systems.AddComponent<IronShadow.WorldEnvironmentCycle>().Configure(light, rain);
             CreateVehicle(player.transform, follow, systems.GetComponent<IronShadow.MobileInput>());
 
             // Mission 1: visit three signal beacons.
@@ -115,6 +125,39 @@ namespace IronShadow.Editor
             rb.centerOfMass = new Vector3(0f, -0.25f, 0f);
             var controller = vehicle.AddComponent<IronShadow.VehicleController>();
             controller.Configure(player, cameraRig, mobileInput);
+        }
+
+
+        private static void CreateBuildingInterior()
+        {
+            var floorMat = MakeMaterial(new Color(0.22f, 0.24f, 0.27f));
+            var wallMat = MakeMaterial(new Color(0.34f, 0.37f, 0.4f));
+            var trimMat = MakeMaterial(new Color(0.68f, 0.49f, 0.23f));
+            Vector3 center = new Vector3(36f, 0f, 12f);
+            CreateBlock("Civic_Hall_Interior_Floor", center + new Vector3(0f, 0.05f, 0f), new Vector3(14f, 0.1f, 12f), floorMat);
+            CreateBlock("Civic_Hall_Interior_Back_Wall", center + new Vector3(0f, 2.2f, 6f), new Vector3(14f, 4.4f, 0.25f), wallMat);
+            CreateBlock("Civic_Hall_Interior_Left_Wall", center + new Vector3(-7f, 2.2f, 0f), new Vector3(0.25f, 4.4f, 12f), wallMat);
+            CreateBlock("Civic_Hall_Interior_Right_Wall", center + new Vector3(7f, 2.2f, 0f), new Vector3(0.25f, 4.4f, 12f), wallMat);
+            CreateBlock("Civic_Hall_Interior_Ceiling", center + new Vector3(0f, 4.4f, 0f), new Vector3(14f, 0.2f, 12f), wallMat);
+            CreateBlock("Civic_Hall_Service_Desk", center + new Vector3(0f, 0.65f, 1.2f), new Vector3(4.2f, 1.2f, 0.8f), trimMat);
+            for (int i = 0; i < 3; i++)
+            {
+                CreateBlock("Interior_Bench_" + i, center + new Vector3(-4f + i * 4f, 0.45f, -2.8f), new Vector3(2.2f, 0.35f, 0.65f), trimMat);
+            }
+            var outside = new GameObject("Civic_Hall_Outside_Return");
+            outside.transform.position = new Vector3(-8.2f, 1f, 16f);
+            CreatePortal("Civic_Hall_Entrance", new Vector3(-9.7f, 1f, 16f), outside.transform, "ENTER CIVIC HALL");
+            CreatePortal("Civic_Hall_Exit", center + new Vector3(0f, 1f, -5.2f), outside.transform, "EXIT BUILDING");
+        }
+
+        private static void CreatePortal(string name, Vector3 position, Transform destination, string label)
+        {
+            var portal = new GameObject(name);
+            portal.transform.position = position;
+            var trigger = portal.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector3(2.2f, 2.4f, 1.6f);
+            portal.AddComponent<IronShadow.InteriorPortal>().Configure(destination, label);
         }
 
         private static void CreateCityEnvironment()
