@@ -71,3 +71,6 @@ This remains an early source prototype, not a finished game. Mission progression
 
 ## Release policy
 No intermediate APKs will be produced. The Android APK is reserved for the final release after the game is complete and has passed build and device checks.
+
+- Proximity-based city object interactions across enterable buildings: doors open/close, interior lights toggle, public information displays activate, elevator indicators update and story plaques reveal district history
+- Shared keyboard/touch interaction routing for interactive building objects, with short HUD feedback messages
