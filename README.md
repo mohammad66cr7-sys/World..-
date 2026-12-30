@@ -77,3 +77,4 @@ No intermediate APKs will be produced. The Android APK is reserved for the final
 - Animated interaction feedback for city objects: pulsing floor halos, brief local glow, and smooth scale response when doors, lights, displays, elevator indicators or story plaques are used
 - Responsive in-game HUD layout with compact-screen repositioning, consistent dark translucent panels, cyan-accented controls, clearer objective/status typography and animated feedback messages
 - Main menu visual refresh with a consistent dark navy and cyan-accented theme, styled panel surfaces and interactive button states, plus compact-screen sizing
+- Mission select board redesigned with scrollable mission cards, campaign completion progress, per-mission briefing text, status, XP rewards and start/replay actions
