@@ -15,6 +15,8 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Keyboard E and an on-screen interaction button for touch devices
 - Two non-combat story companions accompany the selected operator and follow through the mission district
 - Companion identities and visual colors update when the player switches operator
+- Procedural companion arm and leg movement with idle sway, walk/run cycles and smooth turning
+- Companions briefly pause and face the player when an NPC conversation is shown
 - Three mission-specific procedural district variants with distinct landmark structures, palettes and street dressing
 - Training drones only appear in the signal-sweep mission
 - Animated procedural character placeholder
