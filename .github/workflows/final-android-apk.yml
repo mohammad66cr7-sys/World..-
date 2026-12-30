@@ -1,6 +1,9 @@
 name: Final Android APK
 
 on:
+  push:
+    branches: [main]
+  workflow_dispatch:
   release:
     types: [published]
 
@@ -71,7 +74,16 @@ jobs:
           test -s build/operation-iron-shadow.apk
           unzip -t build/operation-iron-shadow.apk
 
+      - name: Upload final APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: operation-iron-shadow-android-apk
+          path: build/operation-iron-shadow.apk
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Attach APK to the published GitHub Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: build/operation-iron-shadow.apk
