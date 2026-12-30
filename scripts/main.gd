@@ -14,6 +14,7 @@ extends Node3D
 @onready var collectible_manager: Node = $CollectibleManager
 @onready var route_guidance: Node3D = $RouteGuidance
 @onready var interior_manager: Node = $InteriorManager
+@onready var city_object_manager: Node3D = $CityObjectManager
 
 var current_interaction_prompt := ""
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 	city_event_manager.event_notice.connect(hud.set_feedback)
 	interior_manager.prompt_changed.connect(hud.set_interaction_prompt)
 	interior_manager.terminal_read.connect(_on_interior_terminal_read)
+	city_object_manager.object_used.connect(_on_city_object_used)
 	player.interaction_requested.connect(_on_interaction_requested)
 	hud.interact_requested.connect(_on_interaction_requested)
 	hud.connect("character_selected", Callable(player, "apply_character"))
@@ -107,6 +109,8 @@ func _update_interaction_prompt() -> void:
 		prompt = "OPTIONAL ACTIVITY"
 	elif interior_manager.has_nearby_terminal():
 		prompt = "READ CITY INFO"
+	elif city_object_manager.has_nearby_object():
+		prompt = city_object_manager.get_nearby_prompt()
 	elif npc_manager.has_nearby_npc():
 		prompt = "TALK"
 	if prompt != current_interaction_prompt:
@@ -121,6 +125,8 @@ func _update_interaction_prompt() -> void:
 			hud.set_interaction_prompt("OPTIONAL ACTIVITY", true)
 		elif interior_manager.has_nearby_terminal():
 			hud.set_interaction_prompt("READ CITY INFO", true)
+		elif city_object_manager.has_nearby_object():
+			hud.set_interaction_prompt(city_object_manager.get_nearby_prompt(), true)
 		else:
 			hud.set_interaction_prompt("TALK", true)
 
@@ -137,12 +143,18 @@ func _on_interaction_requested() -> void:
 	elif interior_manager.has_nearby_terminal():
 		interior_manager.interact()
 		AudioManager.play_interaction()
+	elif city_object_manager.has_nearby_object():
+		city_object_manager.interact()
+		AudioManager.play_interaction()
 	else:
 		npc_manager.interact()
 		AudioManager.play_interaction()
 
 func _on_interior_terminal_read(title: String) -> void:
 	hud.set_feedback("CITY RECORD • " + title + " • INFORMATION LOG OPENED")
+
+func _on_city_object_used(title: String, message: String) -> void:
+	hud.set_feedback(title + " • " + message)
 
 func _on_side_activity_completed(activity_id: String, title: String, reward: int) -> void:
 	AchievementManager.record_activity(Campaign.selected_mission, activity_id)
