@@ -43,7 +43,7 @@ namespace IronShadow
                     : "Reach the destination marker";
             GUI.Label(new Rect(26f, 78f, width - 28f, 22f), progress, bodyStyle);
             GUI.Label(new Rect(26f, 101f, width - 28f, 22f),
-                "XP " + campaign.Data.experience + "   Operator Lv. " + campaign.Data.operatorLevel, bodyStyle);
+                "XP " + campaign.Data.experience + "   Operator Lv. " + campaign.Data.operatorLevel + "   Achievements " + campaign.AchievementCount + "/5", bodyStyle);
             GUI.matrix = old;
         }
     }
