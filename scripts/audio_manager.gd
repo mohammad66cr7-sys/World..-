@@ -133,7 +133,7 @@ func _make_music_loop() -> AudioStreamWAV:
 	for index in range(frames):
 		var t := float(index) / SAMPLE_RATE
 		var chord_index := int(t / 2.0) % notes.size()
-		var base := notes[chord_index]
+		var base: float = notes[chord_index]
 		var pad := sin(TAU * base * t) * 0.12
 		pad += sin(TAU * base * 1.5 * t) * 0.055
 		pad += sin(TAU * base * 2.0 * t) * 0.025
