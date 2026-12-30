@@ -5,6 +5,8 @@ extends Node3D
 @onready var extraction_zone: Area3D = $ExtractionZone
 @onready var player: CharacterBody3D = $Player
 
+@onready var npc_manager: Node = $NPCManager
+
 var autosave_elapsed := 0.0
 const AUTOSAVE_INTERVAL := 12.0
 
@@ -12,6 +14,10 @@ func _ready() -> void:
 	mission_director.objective_changed.connect(hud.set_objective)
 	mission_director.mission_completed.connect(_on_mission_completed)
 	extraction_zone.body_entered.connect(_on_extraction_zone_body_entered)
+	npc_manager.prompt_changed.connect(hud.set_interaction_prompt)
+	npc_manager.dialogue_shown.connect(hud.show_npc_dialogue)
+	hud.interact_requested.connect(npc_manager.interact)
+	player.interaction_requested.connect(npc_manager.interact)
 	hud.connect("character_selected", Callable(player, "apply_character"))
 	hud.connect("training_pulse_requested", Callable(player, "use_training_pulse"))
 	player.shield_changed.connect(hud.set_shield)
