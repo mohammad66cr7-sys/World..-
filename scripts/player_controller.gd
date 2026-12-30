@@ -13,6 +13,7 @@ extends CharacterBody3D
 
 signal shield_changed(value: float)
 signal pulse_feedback(message: String)
+signal interaction_requested
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var first_person := false
@@ -72,6 +73,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_F:
 		use_training_pulse()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_E:
+		interaction_requested.emit()
 	elif event is InputEventKey and event.pressed:
 		if event.keycode == KEY_1:
 			apply_character("vanguard")
