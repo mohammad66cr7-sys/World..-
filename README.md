@@ -5,6 +5,7 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 ## Current source milestone
 - Main menu, three operator profiles, settings, pause overlay and operator upgrades
 - Three-step campaign mission board with unlocks and completion status
+- Mission story briefings with character dialogue and saved narrative response choices
 - Mission objectives and extraction completion flow
 - Mission completion XP rewards and persistent campaign state
 - Persistent operator XP, levels and upgrade points
