@@ -24,6 +24,8 @@
 - [x] Expanded procedural street dressing, street-facing facade windows, lamp posts, crosswalks, road-edge markers and benches
 - [x] Add enterable ground-floor interiors with open doorways, walkable rooms, collision and basic furnishings
 - [x] Add readable city information terminals inside buildings with proximity interaction
+- [x] Expand interiors with room zoning, seating, storage props, rugs, ceiling fixtures and mission-themed notices
+- [x] Add lightweight per-building interior lights and distinct warm/cool ambience
 - [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
