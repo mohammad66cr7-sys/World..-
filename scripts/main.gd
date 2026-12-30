@@ -17,6 +17,7 @@ func _ready() -> void:
 	extraction_zone.body_entered.connect(_on_extraction_zone_body_entered)
 	npc_manager.prompt_changed.connect(hud.set_interaction_prompt)
 	npc_manager.dialogue_shown.connect(hud.show_npc_dialogue)
+	npc_manager.dialogue_shown.connect(companion_manager.on_dialogue_shown)
 	hud.interact_requested.connect(npc_manager.interact)
 	player.interaction_requested.connect(npc_manager.interact)
 	hud.connect("character_selected", Callable(player, "apply_character"))
