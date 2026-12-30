@@ -10,6 +10,7 @@ extends Node3D
 @onready var vehicle_manager: Node3D = $VehicleManager
 @onready var interactable_manager: Node = $InteractableManager
 @onready var side_activity_manager: Node = $SideActivityManager
+@onready var city_event_manager: Node = $CityEventManager
 
 var current_interaction_prompt := ""
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 	vehicle_manager.feedback.connect(hud.set_feedback)
 	interactable_manager.panel_activated.connect(_on_panel_activated)
 	side_activity_manager.activity_completed.connect(_on_side_activity_completed)
+	city_event_manager.event_notice.connect(hud.set_feedback)
 	player.interaction_requested.connect(_on_interaction_requested)
 	hud.interact_requested.connect(_on_interaction_requested)
 	hud.connect("character_selected", Callable(player, "apply_character"))
