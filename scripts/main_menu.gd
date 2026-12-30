@@ -1,0 +1,173 @@
+extends Control
+
+const GAME_SCENE := "res://scenes/main.tscn"
+var selected_character := "vanguard"
+var difficulty_option: OptionButton
+var graphics_option: OptionButton
+var volume_slider: HSlider
+var menu_column: VBoxContainer
+var settings_panel: PanelContainer
+var character_buttons: Dictionary = {}
+
+func _ready() -> void:
+	selected_character = GameSettings.selected_character
+	_build_interface()
+
+func _build_interface() -> void:
+	var background := ColorRect.new()
+	background.color = Color(0.025, 0.035, 0.05, 1.0)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	var shell := PanelContainer.new()
+	shell.custom_minimum_size = Vector2(560, 0)
+	center.add_child(shell)
+
+	menu_column = VBoxContainer.new()
+	menu_column.add_theme_constant_override("separation", 14)
+	shell.add_child(menu_column)
+
+	var title := Label.new()
+	title.text = "OPERATION: IRON SHADOW"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	menu_column.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "OFFLINE CAMPAIGN  •  MAIN MENU"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 13)
+	menu_column.add_child(subtitle)
+
+	_add_separator(menu_column)
+	_add_label(menu_column, "SELECT YOUR OPERATOR")
+	var character_row := HBoxContainer.new()
+	character_row.add_theme_constant_override("separation", 8)
+	menu_column.add_child(character_row)
+	for profile_id in ["vanguard", "recon", "support"]:
+		var profile := CharacterRoster.get_profile(profile_id)
+		var button := Button.new()
+		button.text = str(profile["display_name"]) + "\n" + str(profile["callsign"])
+		button.custom_minimum_size = Vector2(150, 58)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_select_character.bind(profile_id))
+		character_row.add_child(button)
+		character_buttons[profile_id] = button
+	_update_character_buttons()
+
+	var start := Button.new()
+	start.text = "START OPERATION"
+	start.custom_minimum_size.y = 56
+	start.pressed.connect(_start_game)
+	menu_column.add_child(start)
+
+	var settings_button := Button.new()
+	settings_button.text = "SETTINGS"
+	settings_button.custom_minimum_size.y = 44
+	settings_button.pressed.connect(_show_settings)
+	menu_column.add_child(settings_button)
+
+	var footer := Label.new()
+	footer.text = "SINGLE PLAYER  •  NO INTERNET REQUIRED"
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_font_size_override("font_size", 11)
+	menu_column.add_child(footer)
+
+	settings_panel = PanelContainer.new()
+	settings_panel.visible = false
+	settings_panel.custom_minimum_size = Vector2(560, 0)
+	center.add_child(settings_panel)
+	_build_settings()
+
+func _build_settings() -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	settings_panel.add_child(column)
+	_add_label(column, "GAME SETTINGS")
+
+	_add_label(column, "DIFFICULTY")
+	difficulty_option = OptionButton.new()
+	difficulty_option.add_item("Easy", 0)
+	difficulty_option.add_item("Normal", 1)
+	difficulty_option.add_item("Hard", 2)
+	difficulty_option.select(_difficulty_index(GameSettings.difficulty))
+	difficulty_option.item_selected.connect(_on_difficulty_changed)
+	column.add_child(difficulty_option)
+
+	_add_label(column, "GRAPHICS QUALITY")
+	graphics_option = OptionButton.new()
+	graphics_option.add_item("Low", 0)
+	graphics_option.add_item("Medium", 1)
+	graphics_option.add_item("High", 2)
+	graphics_option.select(_graphics_index(GameSettings.graphics_quality))
+	graphics_option.item_selected.connect(_on_graphics_changed)
+	column.add_child(graphics_option)
+
+	_add_label(column, "MASTER VOLUME")
+	volume_slider = HSlider.new()
+	volume_slider.min_value = 0.0
+	volume_slider.max_value = 1.0
+	volume_slider.step = 0.05
+	volume_slider.value = GameSettings.master_volume
+	volume_slider.value_changed.connect(_on_volume_changed)
+	column.add_child(volume_slider)
+
+	var back := Button.new()
+	back.text = "BACK TO MAIN MENU"
+	back.custom_minimum_size.y = 46
+	back.pressed.connect(_hide_settings)
+	column.add_child(back)
+
+func _add_label(parent: Node, value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	parent.add_child(label)
+
+func _add_separator(parent: Node) -> void:
+	var separator := HSeparator.new()
+	parent.add_child(separator)
+
+func _select_character(profile_id: String) -> void:
+	selected_character = profile_id
+	GameSettings.selected_character = profile_id
+	GameSettings.save_settings()
+	_update_character_buttons()
+
+func _update_character_buttons() -> void:
+	for profile_id in character_buttons:
+		var button: Button = character_buttons[profile_id]
+		button.disabled = profile_id == selected_character
+
+func _start_game() -> void:
+	GameSettings.selected_character = selected_character
+	GameSettings.save_settings()
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+func _show_settings() -> void:
+	menu_column.get_parent().visible = false
+	settings_panel.visible = true
+
+func _hide_settings() -> void:
+	settings_panel.visible = false
+	menu_column.get_parent().visible = true
+
+func _on_difficulty_changed(index: int) -> void:
+	GameSettings.difficulty = ["easy", "normal", "hard"][index]
+	GameSettings.save_settings()
+
+func _on_graphics_changed(index: int) -> void:
+	GameSettings.graphics_quality = ["low", "medium", "high"][index]
+	GameSettings.save_settings()
+
+func _on_volume_changed(value: float) -> void:
+	GameSettings.set_volume(value)
+
+func _difficulty_index(value: String) -> int:
+	return {"easy": 0, "normal": 1, "hard": 2}.get(value, 1)
+
+func _graphics_index(value: String) -> int:
+	return {"low": 0, "medium": 1, "high": 2}.get(value, 2)
