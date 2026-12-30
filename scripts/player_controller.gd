@@ -21,8 +21,9 @@ var mobile_move := Vector2.ZERO
 var mobile_controls: Control
 var selected_character := "vanguard"
 var shield := 100.0
+var max_shield := 100.0
 var pulse_cooldown := 0.0
-var hit_feedback_cooldown := 0.0
+var pulse_range := 9.0
 
 func _ready() -> void:
 	if not OS.has_feature("mobile"):
@@ -38,6 +39,17 @@ func _ready() -> void:
 func apply_character(profile_id: String) -> void:
 	selected_character = profile_id
 	body_mesh.apply_profile(profile_id)
+
+func apply_upgrades() -> void:
+	var mobility_level := Progression.get_upgrade_level("mobility")
+	var shield_level := Progression.get_upgrade_level("shield")
+	var pulse_level := Progression.get_upgrade_level("pulse")
+	move_speed += float(mobility_level) * 0.25
+	run_speed += float(mobility_level) * 0.3
+	max_shield = 100.0 + float(shield_level) * 15.0
+	shield = max_shield
+	pulse_range = 9.0 + float(pulse_level) * 1.0
+	shield_changed.emit(shield)
 
 func apply_difficulty(level: String) -> void:
 	match level:
@@ -70,36 +82,32 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	pulse_cooldown = maxf(0.0, pulse_cooldown - delta)
-	hit_feedback_cooldown = maxf(0.0, hit_feedback_cooldown - delta)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif Input.is_action_just_pressed("jump"):
 		velocity.y = jump_velocity
-
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if mobile_move.length() > 0.08:
 		input_vector = mobile_move
 	var wants_run := Input.is_action_pressed("sprint")
 	var current_speed := run_speed if wants_run else move_speed
 	var direction := (transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
-
 	if direction.length() > 0.01:
 		velocity.x = move_toward(velocity.x, direction.x * current_speed, acceleration * delta)
 		velocity.z = move_toward(velocity.z, direction.z * current_speed, acceleration * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
-
 	move_and_slide()
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
-	body_mesh.set_motion(horizontal_speed / run_speed, not is_on_floor(), delta)
+	body_mesh.set_motion(horizontal_speed / maxf(run_speed, 0.01), not is_on_floor(), delta)
 
 func use_training_pulse() -> void:
 	if pulse_cooldown > 0.0:
 		pulse_feedback.emit("PULSE RECHARGING")
 		return
 	var target: Node3D
-	var best_distance := 9.0
+	var best_distance := pulse_range
 	for candidate in get_tree().get_nodes_in_group("training_drones"):
 		if not is_instance_valid(candidate) or candidate.get("disabled"):
 			continue
@@ -118,7 +126,7 @@ func receive_training_hit(amount: float) -> void:
 	shield = maxf(0.0, shield - amount)
 	shield_changed.emit(shield)
 	if shield <= 0.0:
-		shield = 100.0
+		shield = max_shield
 		global_position = GameProgress.checkpoint_position
 		velocity = Vector3.ZERO
 		shield_changed.emit(shield)
