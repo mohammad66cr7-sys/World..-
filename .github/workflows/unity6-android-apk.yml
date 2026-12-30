@@ -1,0 +1,56 @@
+name: Unity 6 Android APK
+
+on:
+  push:
+    branches: [unity6-migration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Unity 6 Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Check Unity license configuration
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::UNITY_LICENSE repository secret is missing. Add a valid Unity Personal/Pro license file as UNITY_LICENSE before running this workflow."
+            exit 1
+          fi
+
+      - name: Build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.35f1
+          targetPlatform: Android
+          buildMethod: IronShadow.Editor.AndroidBuild.Build
+          buildsPath: Builds
+          versioning: None
+
+      - name: Verify APK
+        shell: bash
+        run: |
+          APK="Builds/Android/Operation-Iron-Shadow.apk"
+          test -s "$APK"
+          file "$APK"
+          unzip -t "$APK"
+
+      - name: Upload final APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: operation-iron-shadow-unity6-android-apk
+          path: Builds/Android/Operation-Iron-Shadow.apk
+          if-no-files-found: error
+          retention-days: 30
