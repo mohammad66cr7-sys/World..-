@@ -52,3 +52,12 @@ Source inventory and dependency review completed. The project is not yet release
 - Verified `scenes/main.tscn` attaches `scripts/mission_map_loader.gd` as a scene script resource.
 - The earlier malformed declaration in `scripts/main_menu.gd` remains fixed (verified in the prior stage-2 pass).
 - Static inspection only: Godot editor/import/parser/runtime tests have not been run in this environment. No APK has been built.
+
+
+## Stage 3 — visual surface pass (2026-12-30)
+
+- Updated `scripts/city_block.gd` material construction to use explicit roughness and metallic values for concrete, dark facade surfaces, windows, roads, sidewalks, and emissive mission accents.
+- Preserved all five mission-specific color palettes and the existing procedural city layout/building generation.
+- Kept the pass lightweight: no new texture downloads, heavy post-processing, or extra runtime scene objects were introduced.
+- Re-fetched the updated file and verified the new roughness/metallic assignments and all mission palette entries.
+- Visual appearance and mobile frame-time still require an actual Godot render/device check; no runtime test or APK was produced.
