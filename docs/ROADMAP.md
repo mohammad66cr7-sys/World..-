@@ -19,7 +19,8 @@
 - [x] Mission unlocks, completion status and XP rewards
 - [x] Mission objective and extraction flow
 - [ ] Godot editor/runtime validation of mission flow and mobile UI
-- [ ] Unique environments and story content for each mission
+- [x] Mission-specific district palettes, landmark structures and street dressing for all three campaign missions
+- [ ] Further expand each mission into a separately authored scene with unique traversal and encounter beats
 - [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
