@@ -36,6 +36,7 @@ namespace IronShadow
 
         private void TeleportPlayer()
         {
+            AudioDirector.PlayUi();
             var player = FindFirstObjectByType<ThirdPersonMover>();
             if (player == null) return;
             var controller = player.GetComponent<CharacterController>();
