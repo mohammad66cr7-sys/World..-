@@ -71,6 +71,9 @@ func load_data() -> void:
 	for item in stored:
 		if item is String and MISSIONS.any(func(m): return m["id"] == item):
 			completed_ids.append(item)
+	# Migrate older saves so newly added chapters unlock after prior completions.
+	for completed_id in completed_ids:
+		unlocked_count = maxi(unlocked_count, mini(_mission_index(completed_id) + 2, MISSIONS.size()))
 	var candidate := str(config.get_value("campaign", "selected_mission", "training_sector"))
 	selected_mission = candidate if is_unlocked(candidate) else "training_sector"
 
