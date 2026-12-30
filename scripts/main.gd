@@ -33,9 +33,10 @@ func _ready() -> void:
 	hud.set_shield(player.shield)
 	_refresh_progression_hud()
 
-	if GameProgress.has_progress:
+	if GameProgress.has_progress and GameProgress.active_mission_id == Campaign.selected_mission:
 		mission_director.restore_completed(GameProgress.objective_completed)
 	else:
+		mission_director.start_mission(Campaign.selected_mission)
 		_save_progress()
 	var sun := get_node_or_null("DirectionalLight3D") as DirectionalLight3D
 	if sun:
@@ -49,6 +50,7 @@ func _process(delta: float) -> void:
 
 func _on_drone_disabled() -> void:
 	Progression.add_experience(40)
+	mission_director.register_drone_disabled()
 	hud.set_feedback("+40 XP • TRAINING DRONE DISABLED")
 
 func _refresh_progression_hud() -> void:
@@ -57,15 +59,19 @@ func _refresh_progression_hud() -> void:
 
 func _on_extraction_zone_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
-		mission_director.complete_first_objective()
+		mission_director.complete_at_extraction()
 		_save_progress()
 
-func _on_mission_completed(_summary: String) -> void:
+func _on_mission_completed(summary: String) -> void:
+	var reward := Campaign.complete_mission(Campaign.selected_mission)
+	if reward > 0:
+		Progression.add_experience(reward)
+	hud.set_feedback("MISSION COMPLETE • +%d XP" % reward)
 	_save_progress()
 
 func _save_progress() -> void:
 	if is_instance_valid(player) and is_instance_valid(mission_director):
-		GameProgress.save_progress(player.global_position, player.rotation, mission_director.completed, player.selected_character, GameSettings.difficulty)
+		GameProgress.save_progress(player.global_position, player.rotation, mission_director.completed, player.selected_character, GameSettings.difficulty, Campaign.selected_mission)
 
 func save_before_leaving() -> void:
 	_save_progress()
