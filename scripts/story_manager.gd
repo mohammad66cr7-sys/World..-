@@ -40,6 +40,32 @@ const STORIES := {
 			{"id": "reassure", "label": "Reassure the volunteers", "result": "The team report notes calm communication and support for the volunteers."},
 			{"id": "account", "label": "Confirm everyone is accounted for", "result": "The team report notes careful headcounts and clear check-ins."}
 		]
+	},
+	"power_grid": {
+		"title": "LIGHTS OF GREYBRIDGE", "chapter": "CHAPTER 3", "location": "GREYBRIDGE — MUNICIPAL POWER DISTRICT",
+		"summary": "A routine systems fault has left several public blocks without lighting. The team is sent to check the municipal status board and confirm that the district can safely resume normal service.",
+		"cast": "KAI • NOVA • ROOK • ELIAS",
+		"dialogue": [
+			{"speaker": "ELIAS", "line": "The control network is reporting a harmless service interruption. We need a clear status check, not assumptions."},
+			{"speaker": "NOVA", "line": "The illuminated markers lead to the municipal control point. I will keep the public status feed updated."}
+		],
+		"choices": [
+			{"id": "careful", "label": "Verify the system status", "result": "The team records a verified status before reporting the district ready."},
+			{"id": "people", "label": "Update local residents", "result": "The team prioritizes clear public updates while the service check is completed."}
+		]
+	},
+	"safe_passage": {
+		"title": "A CLEAR WAY FORWARD", "chapter": "CHAPTER 4", "location": "GREYBRIDGE — RIVERSIDE WALK",
+		"summary": "A community group needs help reaching a designated safe meeting point while public transport remains paused. The team is assigned to guide the group calmly along a clearly marked pedestrian route.",
+		"cast": "KAI • NOVA • ROOK • COMMANDER MIRA",
+		"dialogue": [
+			{"speaker": "COMMANDER MIRA", "line": "Keep the route simple and stay with the group. Their comfort and clear information come first."},
+			{"speaker": "ROOK", "line": "The guide markers are visible. We can make sure everyone knows where the meeting point is."}
+		],
+		"choices": [
+			{"id": "reassure", "label": "Keep everyone informed", "result": "The team report highlights calm guidance and helpful updates."},
+			{"id": "account", "label": "Check that nobody is left behind", "result": "The team report highlights group coordination and regular check-ins."}
+		]
 	}
 }
 
