@@ -308,6 +308,19 @@ func _create_visual_accents() -> void:
 		for leaf_index in range(3):
 			var leaf := _add_box_visual("PlanterLeaf_%d_%d" % [index, leaf_index], Vector3(side * 7.0 + (float(leaf_index) - 1.0) * 0.24, 0.92, z_position), Vector3(0.16, 0.62, 0.16), glow if leaf_index == 0 else accent_material)
 			leaf.rotation.z = (float(leaf_index) - 1.0) * 0.28
+	# Fine-grain street dressing: drainage grates and low-profile pedestrian bollards.
+	var grate_material := _material(Color(0.075, 0.095, 0.11), 0.0, 0.68, 0.42)
+	for index in range(4):
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var z_position := -20.0 + float(index) * 13.0
+		_add_box_visual("DrainageGrate_%d" % index, Vector3(side * 5.72, 0.19, z_position), Vector3(0.42, 0.035, 0.82), grate_material)
+		for slot_index in range(3):
+			_add_box_visual("DrainageSlot_%d_%d" % [index, slot_index], Vector3(side * 5.72, 0.211, z_position - 0.25 + float(slot_index) * 0.25), Vector3(0.30, 0.012, 0.045), dark_material)
+	for index in range(4):
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var z_position := 12.0 + float(index / 2) * 1.1
+		_add_box_visual("WalkwayBollard_%d" % index, Vector3(side * 4.9, 0.48, z_position), Vector3(0.20, 0.88, 0.20), dark_material)
+		_add_box_visual("WalkwayBollardBand_%d" % index, Vector3(side * 4.9, 0.66, z_position), Vector3(0.215, 0.12, 0.215), accent_material)
 	# Mission district wayfinding plates.
 	var district_text := {
 		"training_sector": "TRAINING DISTRICT",
