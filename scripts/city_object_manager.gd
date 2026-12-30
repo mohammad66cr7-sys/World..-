@@ -65,6 +65,7 @@ func _create_door(building: Node3D, index: int) -> void:
 		"kind": "door", "anchor": hinge, "target": hinge,
 		"title": "BUILDING DOOR", "open": false
 	})
+	_add_feedback_halo(hinge, Color(0.20, 0.78, 0.95))
 
 func _create_extra_object(building: Node3D, index: int, kind: String) -> void:
 	var anchor := Node3D.new()
@@ -105,6 +106,7 @@ func _create_extra_object(building: Node3D, index: int, kind: String) -> void:
 			label.text = "GREYBRIDGE HISTORY"
 			item["label"] = label
 	interactables.append(item)
+	_add_feedback_halo(anchor, Color(0.20, 0.78, 0.95))
 
 func has_nearby_object() -> bool:
 	return nearby_index >= 0 and nearby_index < interactables.size()
@@ -166,7 +168,58 @@ func interact() -> void:
 			message = "Elevator indicator updated. This is a visual interaction only."
 		"plaque":
 			message = "GREYBRIDGE ARCHIVE: The district was built around shared public spaces, local services and safe routes for its residents."
+	_play_interaction_feedback(interactables[nearby_index])
 	object_used.emit(title, message)
+
+func _add_feedback_halo(anchor: Node3D, glow_color: Color) -> void:
+	var halo := MeshInstance3D.new()
+	halo.name = "InteractionHalo"
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.48
+	mesh.bottom_radius = 0.48
+	mesh.height = 0.035
+	halo.mesh = mesh
+	halo.position = Vector3(0, -0.72, 0)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = glow_color.darkened(0.55)
+	material.emission_enabled = true
+	material.emission = glow_color
+	material.emission_energy_multiplier = 0.45
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color.a = 0.72
+	halo.material_override = material
+	anchor.add_child(halo)
+	var light := OmniLight3D.new()
+	light.name = "InteractionGlow"
+	light.position = Vector3(0, -0.28, 0)
+	light.light_color = glow_color
+	light.light_energy = 0.0
+	light.omni_range = 2.8
+	light.shadow_enabled = false
+	anchor.add_child(light)
+	anchor.set_meta("feedback_halo", halo)
+	anchor.set_meta("feedback_light", light)
+
+func _play_interaction_feedback(item: Dictionary) -> void:
+	var anchor := item.get("anchor") as Node3D
+	if not is_instance_valid(anchor):
+		return
+	var halo := anchor.get_meta("feedback_halo") as MeshInstance3D
+	var light := anchor.get_meta("feedback_light") as OmniLight3D
+	var pulse := create_tween()
+	pulse.set_trans(Tween.TRANS_SINE)
+	pulse.set_ease(Tween.EASE_OUT)
+	pulse.tween_property(anchor, "scale", Vector3(1.10, 1.10, 1.10), 0.12)
+	pulse.tween_property(anchor, "scale", Vector3.ONE, 0.20)
+	if is_instance_valid(halo) and halo.material_override is StandardMaterial3D:
+		var halo_material := halo.material_override as StandardMaterial3D
+		var glow := create_tween()
+		glow.tween_property(halo_material, "emission_energy_multiplier", 2.2, 0.10)
+		glow.tween_property(halo_material, "emission_energy_multiplier", 0.45, 0.38)
+	if is_instance_valid(light):
+		var light_tween := create_tween()
+		light_tween.tween_property(light, "light_energy", 0.85, 0.10)
+		light_tween.tween_property(light, "light_energy", 0.0, 0.42)
 
 func _make_material(color: Color, glow: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
