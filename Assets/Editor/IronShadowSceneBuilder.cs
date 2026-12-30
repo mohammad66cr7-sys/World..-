@@ -53,6 +53,7 @@ namespace IronShadow.Editor
             systems.AddComponent<IronShadow.MissionRuntime>();
             systems.AddComponent<IronShadow.MissionHud>();
             systems.AddComponent<IronShadow.GameMenu>();
+            CreateVehicle(player.transform, follow, systems.GetComponent<IronShadow.MobileInput>());
 
             // Mission 1: visit three signal beacons.
             CreateMarker("Signal_Beacon_A", new Vector3(-5f, 1f, 8f), false, 1);
@@ -76,6 +77,44 @@ namespace IronShadow.Editor
             Debug.Log("Iron Shadow starter scene created.");
         }
 
+
+
+        private static void CreateVehicle(Transform player, IronShadow.FollowCamera cameraRig, IronShadow.MobileInput mobileInput)
+        {
+            var vehicle = new GameObject("Greybridge_Service_Vehicle");
+            vehicle.transform.position = new Vector3(0f, 0.65f, 3.2f);
+            var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            body.name = "Vehicle_Body";
+            body.transform.SetParent(vehicle.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+            body.transform.localScale = new Vector3(2.1f, 0.85f, 3.8f);
+            body.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.12f, 0.24f, 0.29f));
+            var cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cabin.name = "Vehicle_Cabin";
+            cabin.transform.SetParent(vehicle.transform, false);
+            cabin.transform.localPosition = new Vector3(0f, 0.82f, -0.15f);
+            cabin.transform.localScale = new Vector3(1.55f, 0.75f, 1.8f);
+            cabin.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.18f, 0.32f, 0.38f));
+            Object.DestroyImmediate(cabin.GetComponent<Collider>());
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int axle = -1; axle <= 1; axle += 2)
+                {
+                    var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    wheel.name = "Vehicle_Wheel";
+                    wheel.transform.SetParent(vehicle.transform, false);
+                    wheel.transform.localPosition = new Vector3(side * 1.02f, -0.2f, axle * 1.18f);
+                    wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    wheel.transform.localScale = new Vector3(0.28f, 0.22f, 0.28f);
+                    wheel.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.045f, 0.05f, 0.06f));
+                    Object.DestroyImmediate(wheel.GetComponent<Collider>());
+                }
+            }
+            var rb = vehicle.AddComponent<Rigidbody>();
+            rb.centerOfMass = new Vector3(0f, -0.25f, 0f);
+            var controller = vehicle.AddComponent<IronShadow.VehicleController>();
+            controller.Configure(player, cameraRig, mobileInput);
+        }
 
         private static void CreateCityEnvironment()
         {
