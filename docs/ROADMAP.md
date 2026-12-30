@@ -4,14 +4,16 @@
 - [x] Godot project structure
 - [x] Basic 3D test scene
 - [x] Character movement
-- [x] Camera perspective toggle
+- [x] Camera perspective toggle foundation
+- [x] First mission objective framework
+- [x] Mission HUD and visible extraction marker
 - [ ] Touch controls and UI polish
-- [ ] First Android device test
+- [ ] Godot editor/runtime validation
 
 ## Milestone 2 — Vertical slice
 - [ ] One compact city block with original low-cost 3D assets
 - [ ] Player animation state machine
-- [ ] Objective and checkpoint system
+- [ ] Objective and checkpoint system expansion
 - [ ] Non-graphic arcade encounter prototype
 - [ ] Pause menu and settings
 
@@ -31,8 +33,8 @@
 
 ## Milestone 5 — Release preparation
 - [ ] Android export templates and signing setup
-- [ ] Test builds on supported devices
+- [ ] Test builds on supported devices (internal validation only; no intermediate APK delivery)
 - [ ] Fix crashes and performance issues
-- [ ] Final APK build and release notes
+- [ ] One final APK build after the full game is complete
 
 The 5–8 hour campaign and 300–600 MB target are goals, not verified outcomes. They depend on content production, compression, and device testing.
