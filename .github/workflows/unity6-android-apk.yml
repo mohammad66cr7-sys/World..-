@@ -5,6 +5,10 @@ on:
     branches: [unity6-migration]
   workflow_dispatch:
 
+concurrency:
+  group: unity6-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
