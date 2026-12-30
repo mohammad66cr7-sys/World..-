@@ -19,6 +19,8 @@ var activity_keys: Array[String] = []
 
 func _ready() -> void:
 	load_data()
+	_import_legacy_progress()
+	_check_achievements()
 
 func record_collectible(mission_id: String, item_id: String) -> void:
 	_add_unique(collectible_keys, mission_id + ":" + item_id)
@@ -40,6 +42,22 @@ func record_s_rank(rank: String) -> void:
 	if rank == "S":
 		unlock("s_rank")
 	_check_achievements()
+
+func _import_legacy_progress() -> void:
+	var collectible_config := ConfigFile.new()
+	if collectible_config.load("user://iron_shadow_collectibles.cfg") == OK:
+		for mission in Campaign.MISSIONS:
+			var mission_id := str(mission["id"])
+			for item_id in collectible_config.get_value(mission_id, "completed", []):
+				if item_id is String:
+					_add_unique(collectible_keys, mission_id + ":" + item_id)
+	var activity_config := ConfigFile.new()
+	if activity_config.load("user://iron_shadow_side_activities.cfg") == OK:
+		for mission in Campaign.MISSIONS:
+			var mission_id := str(mission["id"])
+			for activity_id in activity_config.get_value(mission_id, "completed", []):
+				if activity_id is String:
+					_add_unique(activity_keys, mission_id + ":" + activity_id)
 
 func _check_achievements() -> void:
 	if Campaign.completed_ids.size() >= 1:
