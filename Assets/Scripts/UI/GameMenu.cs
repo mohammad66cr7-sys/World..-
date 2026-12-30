@@ -11,6 +11,7 @@ namespace IronShadow
         private int selectedOperator;
         private bool visible = true;
         private bool settingsOpen;
+        private bool completionShown;
         private GUIStyle heading;
         private GUIStyle body;
         private GUIStyle button;
@@ -25,6 +26,13 @@ namespace IronShadow
 
         private void Update()
         {
+            if (mission != null && mission.IsComplete && !completionShown)
+            {
+                completionShown = true;
+                visible = true;
+                settingsOpen = false;
+                Time.timeScale = 0f;
+            }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 visible = !visible;
@@ -72,7 +80,7 @@ namespace IronShadow
                 if (GUILayout.Button(">", button)) ChangeOperator(1);
                 GUILayout.EndHorizontal();
                 GUILayout.Space(12f);
-                GUILayout.Label("MISSION", body);
+                GUILayout.Label(mission != null && mission.IsComplete ? "MISSION COMPLETE" : "MISSION", body);
                 if (mission != null && campaign != null)
                 {
                     int index = mission.SelectedMission;
@@ -89,7 +97,12 @@ namespace IronShadow
                 GUILayout.Space(12f);
                 if (GUILayout.Button("START MISSION", button))
                 {
-                    if (campaign != null && mission != null) campaign.SelectMission(mission.SelectedMission);
+                    if (campaign != null && mission != null)
+                    {
+                        campaign.SelectMission(mission.SelectedMission);
+                        mission.StartMission(mission.SelectedMission);
+                        completionShown = false;
+                    }
                     visible = false;
                     Time.timeScale = 1f;
                 }
