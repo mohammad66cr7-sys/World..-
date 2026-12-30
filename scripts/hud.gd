@@ -39,7 +39,7 @@ func _build_character_selector() -> void:
 		selection_buttons[profile_id] = button
 	_update_selection_style()
 
-func _select_character(profile_id: String) -> void:
+func set_selected_profile(profile_id: String) -> void:\n\tselected_profile = profile_id\n\t_update_selection_style()\n\nfunc _select_character(profile_id: String) -> void:
 	selected_profile = profile_id
 	_update_selection_style()
 	character_selected.emit(profile_id)
