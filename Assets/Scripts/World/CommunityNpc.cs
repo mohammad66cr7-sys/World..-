@@ -16,6 +16,7 @@ namespace IronShadow
         private bool nearby;
         private bool talking;
         private int line;
+        private bool conversationCompleted;
         private MissionRuntime mission;
 
         public void Configure(string name, string[] lines, bool recruit)
@@ -69,7 +70,8 @@ namespace IronShadow
                 if (line < dialogue.Length - 1) line++;
                 else
                 {
-                    if (mission != null && mission.SelectedMission == 4) mission.RegisterObjectiveInteraction();
+                    if (!conversationCompleted && mission != null && mission.SelectedMission == 4) mission.RegisterObjectiveInteraction();
+                    conversationCompleted = true;
                     if (canRecruitCompanion)
                     {
                         var companion = FindFirstObjectByType<CommunityCompanion>();
