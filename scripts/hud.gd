@@ -490,7 +490,12 @@ func _apply_responsive_layout() -> void:
 			character_selector_panel.offset_right = -12.0
 			character_selector_panel.offset_top = 166.0
 			character_selector_panel.offset_bottom = 222.0
+			for button in selection_buttons.values():
+				button.custom_minimum_size.x = 0.0
+				button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		else:
+			for button in selection_buttons.values():
+				button.custom_minimum_size.x = 122.0
 			character_selector_panel.anchor_left = 1.0
 			character_selector_panel.anchor_right = 1.0
 			character_selector_panel.offset_left = -430.0
@@ -526,5 +531,6 @@ func _apply_responsive_layout() -> void:
 	if is_instance_valid(operator_label):
 		operator_label.offset_left = -width + 12.0 if compact else -300.0
 		operator_label.offset_right = -12.0 if compact else -24.0
-		operator_label.offset_top = 284.0 if compact else 164.0
-		operator_label.offset_bottom = operator_label.offset_top + 28.0
+		operator_label.visible = not compact
+		operator_label.offset_top = 164.0
+		operator_label.offset_bottom = 192.0
