@@ -33,16 +33,19 @@ func _create_materials() -> void:
 		"safe_passage": [Color(0.38, 0.40, 0.35), Color(0.14, 0.18, 0.16), Color(0.30, 0.40, 0.32), Color(0.12, 0.14, 0.13), Color(0.48, 0.48, 0.40), Color(0.42, 0.78, 0.48)]
 	}
 	var colors: Array = palette.get(mission_id, palette["training_sector"])
-	concrete_material = _material(colors[0])
-	dark_material = _material(colors[1])
-	window_material = _material(colors[2], 0.15)
-	road_material = _material(colors[3])
-	sidewalk_material = _material(colors[4])
-	accent_material = _material(colors[5], 1.1)
+	# Mission palettes stay distinct while sharing a restrained, readable PBR finish.
+	concrete_material = _material(colors[0], 0.0, 0.92, 0.0)
+	dark_material = _material(colors[1], 0.0, 0.86, 0.08)
+	window_material = _material(colors[2], 0.12, 0.24, 0.28)
+	road_material = _material(colors[3], 0.0, 0.96, 0.0)
+	sidewalk_material = _material(colors[4], 0.0, 0.88, 0.0)
+	accent_material = _material(colors[5], 1.15, 0.32, 0.12)
 
-func _material(color: Color, emission_energy: float = 0.0) -> StandardMaterial3D:
+func _material(color: Color, emission_energy: float = 0.0, surface_roughness: float = 0.78, surface_metallic: float = 0.0) -> StandardMaterial3D:
 	var result := StandardMaterial3D.new()
 	result.albedo_color = color
+	result.roughness = surface_roughness
+	result.metallic = surface_metallic
 	if emission_energy > 0.0:
 		result.emission_enabled = true
 		result.emission = color
