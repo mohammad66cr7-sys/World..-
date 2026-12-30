@@ -85,3 +85,11 @@ Source inventory and dependency review completed. The project is not yet release
 - Reused existing material helpers and mission accent materials; no external textures, additional lights, or physics bodies were introduced.
 - Preserved the five mission palettes and existing city layout. Re-fetched the file and verified all four detail marker patterns.
 - Static source verification only. Scene rendering, collision/clearance, and mobile performance still require Godot/device testing. No APK was built.
+
+
+## Stage 4 — initial Android performance pass (2026-12-30)
+
+- Reduced the CPUParticles3D rain particle count in `scripts/weather_controller.gd` from 240 to 120 to lower CPU-side particle simulation and draw workload during rain.
+- Reduced `directional_shadow_max_distance` in `scenes/main.tscn` from 70 to 48 world units to limit the directional shadow coverage area on mobile.
+- Re-fetched both files and verified the new values and absence of the old values.
+- These are conservative source-level performance adjustments, not measured benchmarks. Godot profiling and testing on target Android devices remain required; no APK was built.
