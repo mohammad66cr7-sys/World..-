@@ -85,6 +85,7 @@ func _process(delta: float) -> void:
 func _update_radar() -> void:
 	var target := extraction_zone.global_position
 	hud.update_radar(player.global_position, target, npc_manager.get_map_positions(), collectible_manager.get_map_positions(), interactable_manager.get_map_positions())
+	hud.update_city_map(player.global_position, target, npc_manager.get_map_positions(), collectible_manager.get_map_positions(), interactable_manager.get_map_positions())
 
 func _update_interaction_prompt() -> void:
 	var prompt := ""
