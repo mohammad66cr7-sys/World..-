@@ -14,12 +14,14 @@ namespace IronShadow
         [SerializeField] private MobileInput mobileInput;
         private CharacterController controller;
         private float verticalVelocity;
+        private CampaignProgress campaign;
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
             if (mobileInput == null) mobileInput = FindFirstObjectByType<MobileInput>();
+            campaign = FindFirstObjectByType<CampaignProgress>();
         }
 
         private void Update()
@@ -38,13 +40,14 @@ namespace IronShadow
             input = Vector2.ClampMagnitude(input, 1f);
             Vector3 forward = cameraTransform != null ? cameraTransform.forward : Vector3.forward;
             Vector3 right = cameraTransform != null ? cameraTransform.right : Vector3.right;
-            forward.y = 0f; right.y = 0f;
-            forward.Normalize(); right.Normalize();
+            forward.y = 0f; right.y = 0f; forward.Normalize(); right.Normalize();
             Vector3 move = forward * input.y + right * input.x;
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             if (mobileInput != null && mobileInput.ConsumeJump()) TryJump();
             verticalVelocity += gravity * Time.deltaTime;
-            float speed = sprint ? sprintSpeed : moveSpeed;
+            int upgrade = campaign != null ? campaign.GetOperatorUpgrade(campaign.SelectedOperator) : 0;
+            float multiplier = 1f + upgrade * 0.045f;
+            float speed = (sprint ? sprintSpeed : moveSpeed) * multiplier;
             controller.Move((move * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
             if (move.sqrMagnitude > 0.001f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(move), 12f * Time.deltaTime);
