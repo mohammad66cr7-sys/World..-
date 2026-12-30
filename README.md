@@ -19,6 +19,8 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Companions briefly pause and face the player when an NPC conversation is shown
 - Three mission-specific procedural district variants with distinct landmark structures, palettes and street dressing
 - Expanded street presentation with street-facing building windows, window sills, fog atmosphere, lamp-post props, road-edge markers, crosswalk stripes and sidewalk benches
+- Mission-aware dynamic weather cycle: clear, cloudy, rain and fog phases
+- Lightweight CPUParticles3D rain, gradual fog-density and ambient-light transitions, and changing directional-light intensity
 - Training drones only appear in the signal-sweep mission
 - Three distinct procedural operator silhouettes: KAI's reinforced armour, NOVA's lightweight recon visor/comms kit, and ROOK's support pack and utility pouches
 - Procedural player animation with smoother idle breathing, walking/running gait, arm and leg swings, body lean, and airborne pose transitions
@@ -30,7 +32,7 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 3. Run the project; the main menu opens first.
 
 ## Development status
-This remains an early source prototype, not a finished game. Mission progression, save/load, encounter, menu, pause flow and touch layout need Godot editor/runtime validation and mobile layout testing. The three mission entries currently reuse the same prototype city scene; unique maps, story scenes, cinematic content, detailed art, audio, device profiling, and Android export configuration remain planned.
+This remains an early source prototype, not a finished game. Mission progression, save/load, encounter, menu, pause flow, weather effects and touch layout need Godot editor/runtime validation and mobile layout testing. The three mission entries currently reuse the same prototype city scene; unique maps, story scenes, cinematic content, detailed art, audio, device profiling, and Android export configuration remain planned.
 
 ## Release policy
 No intermediate APKs will be produced. The Android APK is reserved for the final release after the game is complete and has passed build and device checks.
