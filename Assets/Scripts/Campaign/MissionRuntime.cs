@@ -38,6 +38,14 @@ namespace IronShadow
         public event Action<MissionDefinition, int> ProgressChanged;
         public event Action<MissionDefinition> Completed;
         public MissionDefinition Current => MissionCatalog.Get(SelectedMission);
+        private CampaignProgress campaign;
+
+        private void Start()
+        {
+            campaign = FindFirstObjectByType<CampaignProgress>();
+            int requested = campaign != null ? campaign.Data.selectedMission : 0;
+            StartMission(requested);
+        }
 
         public void StartMission(int index)
         {
@@ -61,6 +69,7 @@ namespace IronShadow
         {
             if (!CanCompleteAtDestination()) return;
             IsComplete = true;
+            if (campaign != null) campaign.CompleteMission(SelectedMission);
             Completed?.Invoke(Current);
         }
     }
