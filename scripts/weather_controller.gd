@@ -18,6 +18,8 @@ var current_light := 1.1
 var target_fog := 0.006
 var target_light := 1.1
 var base_ambient := Color(0.55, 0.62, 0.72, 1.0)
+var environment_update_elapsed := 0.0
+const ENVIRONMENT_UPDATE_INTERVAL := 0.1
 
 func _ready() -> void:
 	_create_rain()
@@ -26,14 +28,22 @@ func _ready() -> void:
 	_apply_day_night(0.0)
 
 func _process(delta: float) -> void:
-	phase_elapsed += delta
+	environment_update_elapsed += delta
+	if environment_update_elapsed < ENVIRONMENT_UPDATE_INTERVAL:
+		return
+
+	# Batch environment property updates at 10 Hz instead of every rendered frame.
+	var update_delta := environment_update_elapsed
+	environment_update_elapsed = 0.0
+
+	phase_elapsed += update_delta
 	if phase_elapsed >= phase_duration:
-		phase_elapsed = 0.0
+		phase_elapsed = fposmod(phase_elapsed, maxf(phase_duration, 0.01))
 		phase_index = (phase_index + 1) % phases.size()
 		_apply_phase()
 
-	day_elapsed = fposmod(day_elapsed + delta, maxf(day_cycle_duration, 1.0))
-	var blend := clampf(delta * transition_speed, 0.0, 1.0)
+	day_elapsed = fposmod(day_elapsed + update_delta, maxf(day_cycle_duration, 1.0))
+	var blend := clampf(update_delta * transition_speed, 0.0, 1.0)
 	current_fog = lerpf(current_fog, target_fog, blend)
 	current_light = lerpf(current_light, target_light, blend)
 
@@ -41,7 +51,7 @@ func _process(delta: float) -> void:
 	if environment:
 		environment.fog_density = current_fog
 		environment.ambient_light_color = base_ambient.lerp(Color(0.36, 0.42, 0.50, 1.0), clampf((current_fog - 0.006) * 55.0, 0.0, 0.65))
-	_apply_day_night(delta)
+	_apply_day_night(update_delta)
 
 func _apply_day_night(_delta: float) -> void:
 	var environment := world_environment.environment
