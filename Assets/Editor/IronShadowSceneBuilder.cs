@@ -146,7 +146,9 @@ namespace IronShadow.Editor
             }
             var outside = new GameObject("Civic_Hall_Outside_Return");
             outside.transform.position = new Vector3(-8.2f, 1f, 16f);
-            CreatePortal("Civic_Hall_Entrance", new Vector3(-9.7f, 1f, 16f), outside.transform, "ENTER CIVIC HALL");
+            var inside = new GameObject("Civic_Hall_Interior_Return");
+            inside.transform.position = center + new Vector3(0f, 1f, -3.5f);
+            CreatePortal("Civic_Hall_Entrance", new Vector3(-9.7f, 1f, 16f), inside.transform, "ENTER CIVIC HALL");
             CreatePortal("Civic_Hall_Exit", center + new Vector3(0f, 1f, -5.2f), outside.transform, "EXIT BUILDING");
         }
 
