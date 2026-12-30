@@ -13,6 +13,7 @@ var missions_panel: PanelContainer
 var story_panel: PanelContainer
 var cosmetics_panel: PanelContainer
 var achievements_panel: PanelContainer
+var save_slots_panel: PanelContainer
 var cosmetics_option: OptionButton
 var cosmetics_status: Label
 var story_column: VBoxContainer
@@ -101,6 +102,11 @@ func _build_interface() -> void:
 	achievements_button.custom_minimum_size.y = 44
 	achievements_button.pressed.connect(_show_achievements)
 	menu_column.add_child(achievements_button)
+	var saves_button := Button.new()
+	saves_button.text = "SAVE SLOTS"
+	saves_button.custom_minimum_size.y = 44
+	saves_button.pressed.connect(_show_save_slots)
+	menu_column.add_child(saves_button)
 	var settings_button := Button.new()
 	settings_button.text = "SETTINGS"
 	settings_button.custom_minimum_size.y = 44
@@ -134,8 +140,84 @@ func _build_interface() -> void:
 	_build_story_panel()
 	achievements_panel = PanelContainer.new()
 	achievements_panel.visible = false
+	save_slots_panel.visible = false
 	center.add_child(achievements_panel)
 	_build_achievements()
+	save_slots_panel = PanelContainer.new()
+	save_slots_panel.visible = false
+	center.add_child(save_slots_panel)
+	_build_save_slots()
+
+
+func _build_save_slots() -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	save_slots_panel.add_child(column)
+	_add_label(column, "CAMPAIGN SAVE SLOTS")
+	for slot_id in range(1, SaveSlots.AUTO_SLOT_ID + 1):
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		column.add_child(row)
+		var info := Label.new()
+		info.name = "SlotInfo_%d" % slot_id
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(info)
+		var actions := HBoxContainer.new()
+		row.add_child(actions)
+		if slot_id <= SaveSlots.MANUAL_SLOT_COUNT:
+			var save_button := Button.new()
+			save_button.text = "SAVE CURRENT"
+			save_button.pressed.connect(_save_slot.bind(slot_id))
+			actions.add_child(save_button)
+		var load_button := Button.new()
+		load_button.text = "LOAD"
+		load_button.disabled = not SaveSlots.has_slot(slot_id)
+		load_button.pressed.connect(_load_slot.bind(slot_id))
+		actions.add_child(load_button)
+		var delete_button := Button.new()
+		delete_button.text = "DELETE"
+		delete_button.disabled = not SaveSlots.has_slot(slot_id)
+		delete_button.pressed.connect(_delete_slot.bind(slot_id))
+		actions.add_child(delete_button)
+	_add_back_button(column)
+	_refresh_save_slots()
+
+func _refresh_save_slots() -> void:
+	if not is_instance_valid(save_slots_panel):
+		return
+	var column := save_slots_panel.get_child(0) as VBoxContainer
+	for slot_id in range(1, SaveSlots.AUTO_SLOT_ID + 1):
+		var row := column.get_child(slot_id) as VBoxContainer
+		var info := row.get_node("SlotInfo_%d" % slot_id) as Label
+		var data := SaveSlots.get_slot_info(slot_id)
+		var action_row := row.get_child(1) as HBoxContainer
+		if not bool(data["exists"]):
+			info.text = "AUTO SLOT" if slot_id == SaveSlots.AUTO_SLOT_ID else "MANUAL SLOT %d" % slot_id
+			for button in action_row.get_children():
+				button.disabled = button.text != "SAVE CURRENT"
+		else:
+			var stamp := Time.get_datetime_string_from_unix_time(int(data["timestamp"]), true)
+			var mission := Campaign.get_mission(str(data["mission_id"]))
+			info.text = "%s\n%s • %s • %s" % ["AUTO SLOT" if slot_id == SaveSlots.AUTO_SLOT_ID else "MANUAL SLOT %d" % slot_id, stamp, str(mission["title"]), str(data["character_id"]).to_upper()]
+			for button in action_row.get_children():
+				button.disabled = false
+
+func _show_save_slots() -> void:
+	_hide_all_panels()
+	save_slots_panel.visible = true
+	_refresh_save_slots()
+
+func _save_slot(slot_id: int) -> void:
+	if GameProgress.has_progress and SaveSlots.save_slot(slot_id):
+		_refresh_save_slots()
+
+func _load_slot(slot_id: int) -> void:
+	if SaveSlots.load_slot(slot_id):
+		get_tree().change_scene_to_file(GAME_SCENE)
+
+func _delete_slot(slot_id: int) -> void:
+	SaveSlots.delete_slot(slot_id)
+	_refresh_save_slots()
 
 func _build_achievements() -> void:
 	var column := VBoxContainer.new()
@@ -458,6 +540,7 @@ func _hide_panels() -> void:
 	missions_panel.visible = false
 	story_panel.visible = false
 	achievements_panel.visible = false
+	save_slots_panel.visible = false
 	menu_column.get_parent().visible = true
 
 func _add_back_button(parent: Node) -> void:
