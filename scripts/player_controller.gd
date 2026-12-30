@@ -16,6 +16,7 @@ var first_person := false
 var look_pitch := 0.0
 var mobile_move := Vector2.ZERO
 var mobile_controls: Control
+var selected_character := "vanguard"
 
 func _ready() -> void:
 	if not OS.has_feature("mobile"):
@@ -28,6 +29,10 @@ func _ready() -> void:
 		mobile_controls.jump_requested.connect(_on_mobile_jump)
 		mobile_controls.camera_toggle_requested.connect(_on_camera_toggle)
 
+func apply_character(profile_id: String) -> void:
+	selected_character = profile_id
+	body_mesh.apply_profile(profile_id)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_look_by(event.relative * look_sensitivity)
@@ -35,6 +40,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_camera_toggle()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventKey and event.pressed:
+		if event.keycode == KEY_1:
+			apply_character("vanguard")
+		elif event.keycode == KEY_2:
+			apply_character("recon")
+		elif event.keycode == KEY_3:
+			apply_character("support")
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -58,8 +70,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
-	var speed_ratio := horizontal_speed / run_speed
-	body_mesh.set_motion(speed_ratio, not is_on_floor(), delta)
+	body_mesh.set_motion(horizontal_speed / run_speed, not is_on_floor(), delta)
 
 func _on_mobile_movement(value: Vector2) -> void:
 	mobile_move = value
