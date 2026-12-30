@@ -74,7 +74,8 @@ func _ready() -> void:
 
 	if GameProgress.has_progress and GameProgress.active_mission_id == Campaign.selected_mission:
 		mission_director.restore_progress(GameProgress.mission_state)
-		mission_director.restore_completed(GameProgress.objective_completed)
+		if GameProgress.mission_state.is_empty():
+			mission_director.restore_completed(GameProgress.objective_completed)
 	else:
 		mission_director.start_mission(Campaign.selected_mission)
 		_save_progress()
