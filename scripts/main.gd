@@ -19,13 +19,16 @@ func _ready() -> void:
 		player.rotation = GameProgress.checkpoint_rotation
 		GameSettings.selected_character = GameProgress.selected_character
 		GameSettings.difficulty = GameProgress.difficulty
-		mission_director.restore_completed(GameProgress.objective_completed)
-	else:
-		GameProgress.save_progress(player.global_position, player.rotation, false, GameSettings.selected_character, GameSettings.difficulty)
 
 	player.apply_character(GameSettings.selected_character)
 	player.apply_difficulty(GameSettings.difficulty)
 	hud.set_selected_profile(GameSettings.selected_character)
+
+	if GameProgress.has_progress:
+		mission_director.restore_completed(GameProgress.objective_completed)
+	else:
+		_save_progress()
+
 	var sun := get_node_or_null("DirectionalLight3D") as DirectionalLight3D
 	if sun:
 		sun.shadow_enabled = GameSettings.graphics_quality == "high"
