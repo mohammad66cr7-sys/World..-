@@ -7,24 +7,34 @@ namespace IronShadow
     {
         [SerializeField] private bool destination;
         private bool activated;
+        private int lastMission = -1;
 
         public void Configure(bool isDestination) => destination = isDestination;
 
-        private void Reset()
-        {
-            var trigger = GetComponent<Collider>();
-            trigger.isTrigger = true;
-        }
-
         private void OnTriggerEnter(Collider other)
         {
-            if (activated || !other.GetComponent<CharacterController>()) return;
+            if (!other.GetComponent<CharacterController>()) return;
             var runtime = FindFirstObjectByType<MissionRuntime>();
             if (runtime == null) return;
 
-            activated = true;
-            if (destination) runtime.CompleteAtDestination();
-            else runtime.RegisterObjectiveInteraction();
+            if (lastMission != runtime.SelectedMission)
+            {
+                lastMission = runtime.SelectedMission;
+                activated = false;
+            }
+            if (activated) return;
+
+            if (destination)
+            {
+                if (!runtime.CanCompleteAtDestination()) return;
+                runtime.CompleteAtDestination();
+                activated = true;
+            }
+            else
+            {
+                runtime.RegisterObjectiveInteraction();
+                activated = true;
+            }
         }
     }
 }
