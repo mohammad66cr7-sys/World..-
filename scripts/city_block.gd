@@ -165,10 +165,10 @@ func _create_interior_furnishing(building: Node3D, street_side: float, building_
 
 	# A rug and ceiling fixtures make the room feel inhabited.
 	_add_box_visual_on(building, "InteriorRug", Vector3(-0.7, floor_y + 0.025, -2.0), Vector3(2.8, 0.035, 2.0), fabric_material)
-	for light_index in range(2):
+	for light_index in range(1):
 		var light := OmniLight3D.new()
 		light.name = "InteriorCeilingLight_%d" % light_index
-		light.position = Vector3(-1.8 + float(light_index) * 3.2, -building_height * 0.5 + 2.72, -1.8 + float(light_index) * 3.0)
+		light.position = Vector3(0.0, -building_height * 0.5 + 2.72, -0.3)
 		light.light_color = warm_light
 		light.light_energy = 0.65
 		light.omni_range = 5.5
