@@ -130,3 +130,10 @@ func interact() -> void:
 	dialogue_shown.emit(str(data["name"]), str(lines[line_index]))
 	record["dialogue_index"] = line_index + 1
 	npc_records[nearby_index] = record
+
+func get_map_positions() -> Array[Vector3]:
+	var positions: Array[Vector3] = []
+	for record in npc_records:
+		var npc := record["node"] as Node3D
+		positions.append(npc.global_position)
+	return positions
