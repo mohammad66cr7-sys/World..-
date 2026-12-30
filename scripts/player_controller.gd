@@ -11,12 +11,18 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 @onready var body_mesh: Node3D = $CharacterVisual
 
+signal shield_changed(value: float)
+signal pulse_feedback(message: String)
+
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var first_person := false
 var look_pitch := 0.0
 var mobile_move := Vector2.ZERO
 var mobile_controls: Control
 var selected_character := "vanguard"
+var shield := 100.0
+var pulse_cooldown := 0.0
+var hit_feedback_cooldown := 0.0
 
 func _ready() -> void:
 	if not OS.has_feature("mobile"):
@@ -52,6 +58,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_camera_toggle()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F:
+		use_training_pulse()
 	elif event is InputEventKey and event.pressed:
 		if event.keycode == KEY_1:
 			apply_character("vanguard")
@@ -61,6 +69,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			apply_character("support")
 
 func _physics_process(delta: float) -> void:
+	pulse_cooldown = maxf(0.0, pulse_cooldown - delta)
+	hit_feedback_cooldown = maxf(0.0, hit_feedback_cooldown - delta)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif Input.is_action_just_pressed("jump"):
@@ -83,6 +93,36 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	body_mesh.set_motion(horizontal_speed / run_speed, not is_on_floor(), delta)
+
+func use_training_pulse() -> void:
+	if pulse_cooldown > 0.0:
+		pulse_feedback.emit("PULSE RECHARGING")
+		return
+	var target: Node3D
+	var best_distance := 9.0
+	for candidate in get_tree().get_nodes_in_group("training_drones"):
+		if not is_instance_valid(candidate) or candidate.get("disabled"):
+			continue
+		var distance := global_position.distance_to(candidate.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			target = candidate
+	if target and target.has_method("receive_tag"):
+		target.receive_tag()
+		pulse_cooldown = 1.0
+		pulse_feedback.emit("TRAINING PULSE SENT")
+	else:
+		pulse_feedback.emit("NO DRONE IN RANGE")
+
+func receive_training_hit(amount: float) -> void:
+	shield = maxf(0.0, shield - amount)
+	shield_changed.emit(shield)
+	if shield <= 0.0:
+		shield = 100.0
+		global_position = GameProgress.checkpoint_position
+		velocity = Vector3.ZERO
+		shield_changed.emit(shield)
+		pulse_feedback.emit("SHIELD RESET • CHECKPOINT RESTORED")
 
 func _on_mobile_movement(value: Vector2) -> void:
 	mobile_move = value
