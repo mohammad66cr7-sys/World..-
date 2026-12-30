@@ -38,8 +38,10 @@ namespace IronShadow.Editor
             light.intensity = 1.1f;
             lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
-            var systems = new GameObject("CampaignSystems");
+            var systems = new GameObject("GameSystems");
+            systems.AddComponent<IronShadow.MobileInput>();
             systems.AddComponent<IronShadow.CampaignProgress>();
+            systems.AddComponent<IronShadow.MissionRuntime>();
 
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Greybridge_Prototype.unity");
             AssetDatabase.SaveAssets();
