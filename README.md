@@ -23,7 +23,7 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Companion identities and visual colors update when the player switches operator
 - Procedural companion arm and leg movement with idle sway, walk/run cycles and smooth turning
 - Companions briefly pause and face the player when an NPC conversation is shown
-- Five mission-specific procedural district variants with distinct landmark structures, palettes and street dressing
+- Five separately loaded mission map scenes with distinct layouts, road plans, building placements, landmark structures, palettes and street dressing
 - Expanded street presentation with street-facing building windows, window sills, fog atmosphere, lamp-post props, road-edge markers, crosswalk stripes and sidewalk benches
 - Mission-aware dynamic weather cycle: clear, cloudy, rain and fog phases
 - Lightweight CPUParticles3D rain, gradual fog-density and ambient-light transitions, and changing directional-light intensity
@@ -62,7 +62,7 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 3. Run the project; the main menu opens first.
 
 ## Development status
-This remains an early source prototype, not a finished game. Mission progression, save/load, encounter, menu, pause flow, weather and day/night effects, and touch layout need Godot editor/runtime validation and mobile layout testing. The five mission entries currently reuse the same prototype city scene with mission-specific procedural palettes, landmarks and NPC placements; separately authored maps, deeper mission mechanics, story scenes, cinematic content, detailed art, audio, device profiling, and Android export configuration remain planned.
+This remains an early source prototype, not a finished game. Mission progression, save/load, encounter, menu, pause flow, weather and day/night effects, and touch layout need Godot editor/runtime validation and mobile layout testing. The five mission entries now load separate procedural map scenes with mission-specific layouts and traversal spaces. These are still lightweight prototype environments and need Godot runtime validation, further art detail, deeper mission mechanics, story scenes, cinematic content, device profiling, and Android export configuration.
 
 ## Release policy
 No intermediate APKs will be produced. The Android APK is reserved for the final release after the game is complete and has passed build and device checks.
