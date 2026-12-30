@@ -1,6 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/mission_director.gd" id="4_mission"]
 
 [sub_resource type="Environment" id="Environment_city"]
 background_mode = 1
@@ -24,7 +27,11 @@ height = 1.8
 radius = 0.38
 height = 1.8
 
+[sub_resource type="BoxShape3D" id="BoxShape_extraction"]
+size = Vector3(3, 2, 3)
+
 [node name="Main" type="Node3D"]
+script = ExtResource("2_main")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_city")
@@ -46,6 +53,7 @@ shape = SubResource("BoxShape_ground")
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 1, 5)
 script = ExtResource("1_player")
+groups = ["player"]
 
 [node name="BodyMesh" type="MeshInstance3D" parent="Player"]
 position = Vector3(0, 0.9, 0)
@@ -64,3 +72,16 @@ collision_mask = 1
 
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
 current = true
+
+[node name="MissionDirector" type="Node" parent="."]
+script = ExtResource("4_mission")
+
+[node name="ExtractionZone" type="Area3D" parent="."]
+position = Vector3(0, 1, -8)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExtractionZone"]
+shape = SubResource("BoxShape_extraction")
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
