@@ -5,6 +5,7 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 ## Current source milestone
 - Godot 4 project configuration and 3D test scene
 - Third-person movement and first/third-person camera toggle foundation
+- Android touch joystick, swipe-to-look, jump, and camera buttons
 - Procedural low-poly city block with road, sidewalks, buildings, windows, and street debris
 - First mission objective flow
 - On-screen mission HUD
