@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal character_selected(profile_id: String)
 signal training_pulse_requested
+signal interact_requested
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 @onready var objective_title: Label = $Panel/Margin/VBox/ObjectiveTitle
@@ -14,6 +15,7 @@ var operator_label: Label
 var shield_label: Label
 var feedback_label: Label
 var progression_label: Label
+var interaction_button: Button
 var pause_overlay: Control
 var mobile_controls: Control
 var graphics_option: OptionButton
@@ -95,6 +97,12 @@ func _build_combat_hud() -> void:
 	feedback_label = Label.new()
 	feedback_label.text = "TRAINING SYSTEM READY"
 	column.add_child(feedback_label)
+	interaction_button = Button.new()
+	interaction_button.text = "TALK / INTERACT  [E]"
+	interaction_button.custom_minimum_size.y = 42
+	interaction_button.visible = false
+	interaction_button.pressed.connect(func(): interact_requested.emit())
+	column.add_child(interaction_button)
 	var pulse_button := Button.new()
 	pulse_button.text = "TRAINING PULSE  [F]"
 	pulse_button.custom_minimum_size.y = 42
@@ -108,6 +116,15 @@ func set_shield(value: float) -> void:
 func set_progression(level: int, xp: int, required: int, points: int) -> void:
 	if is_instance_valid(progression_label):
 		progression_label.text = "LEVEL %d  •  XP %d/%d  •  POINTS %d" % [level, xp, required, points]
+
+func set_interaction_prompt(message: String, available: bool) -> void:
+	if is_instance_valid(interaction_button):
+		interaction_button.visible = available
+		if available:
+			interaction_button.text = message + "  [E]"
+
+func show_npc_dialogue(speaker: String, message: String) -> void:
+	set_feedback(speaker + ": " + message)
 
 func set_feedback(message: String) -> void:
 	if is_instance_valid(feedback_label):
