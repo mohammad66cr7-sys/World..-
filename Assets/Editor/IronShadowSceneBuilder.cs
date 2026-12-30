@@ -186,6 +186,11 @@ namespace IronShadow.Editor
             marker.transform.localScale = destination
                 ? new Vector3(2.2f, 0.08f, 2.2f)
                 : new Vector3(1.1f, 0.08f, 1.1f);
+            Color markerColor = destination ? new Color(0.2f, 0.72f, 0.42f)
+                : missionIndex == 1 ? new Color(0.18f, 0.62f, 0.9f)
+                : missionIndex == 3 ? new Color(0.12f, 0.78f, 0.72f)
+                : new Color(0.9f, 0.62f, 0.2f);
+            marker.GetComponent<Renderer>().sharedMaterial = MakeMaterial(markerColor);
 
             var trigger = marker.GetComponent<Collider>();
             trigger.isTrigger = true;
