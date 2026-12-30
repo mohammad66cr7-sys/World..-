@@ -199,6 +199,7 @@ func _show_mission_report(summary: String, mission_reward: int) -> void:
 func _save_progress() -> void:
 	if is_instance_valid(player) and is_instance_valid(mission_director):
 		GameProgress.save_progress(player.global_position, player.rotation, mission_director.completed, player.selected_character, GameSettings.difficulty, Campaign.selected_mission)
+		SaveSlots.save_slot(SaveSlots.AUTO_SLOT_ID)
 
 func save_before_leaving() -> void:
 	_save_progress()
