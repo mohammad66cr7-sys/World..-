@@ -73,6 +73,7 @@ func _ready() -> void:
 	_refresh_progression_hud()
 
 	if GameProgress.has_progress and GameProgress.active_mission_id == Campaign.selected_mission:
+		mission_director.restore_progress(GameProgress.mission_state)
 		mission_director.restore_completed(GameProgress.objective_completed)
 	else:
 		mission_director.start_mission(Campaign.selected_mission)
@@ -223,7 +224,7 @@ func _show_mission_report(summary: String, mission_reward: int) -> void:
 
 func _save_progress() -> void:
 	if is_instance_valid(player) and is_instance_valid(mission_director):
-		GameProgress.save_progress(player.global_position, player.rotation, mission_director.completed, player.selected_character, GameSettings.difficulty, Campaign.selected_mission)
+		GameProgress.save_progress(player.global_position, player.rotation, mission_director.completed, player.selected_character, GameSettings.difficulty, Campaign.selected_mission, mission_director.get_progress_snapshot())
 		SaveSlots.save_slot(SaveSlots.AUTO_SLOT_ID)
 
 func save_before_leaving() -> void:
