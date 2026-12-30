@@ -19,6 +19,7 @@ var camera_center := Vector2.ZERO
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    visible = OS.has_feature("mobile")
     mouse_filter = Control.MOUSE_FILTER_STOP
     z_index = 20
     queue_redraw()
