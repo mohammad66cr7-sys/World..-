@@ -18,17 +18,20 @@
 - [x] In-game pause overlay, resume and return-to-main-menu flow
 - [x] Quick graphics and volume controls in pause menu
 - [x] HUD operator identity display
+- [x] New game / continue menu flow
+- [x] Local campaign save, checkpoint position, and objective-state persistence
+- [x] Periodic autosave and save-on-objective-completion
 - [ ] Replace prototype geometry with original detailed art assets
 - [ ] Imported rigged character and polished animation state machine
 - [ ] Objective/checkpoint expansion, encounters, pause/settings polish
-- [ ] Godot editor/runtime validation of pause and mobile UI
+- [ ] Godot editor/runtime validation of save/load and mobile UI
 
 ## Milestone 3 — Campaign systems
 - [ ] Character-specific models, equipment, voices, and abilities
 - [ ] Mission progression and branching dialogue
 - [ ] Enemy AI and difficulty balancing
 - [ ] Upgrade and cosmetic menus
-- [ ] Save/load system
+- [ ] Expanded checkpoint and save-slot system
 
 ## Milestone 4 — Content and polish
 - [ ] Additional missions and environments
