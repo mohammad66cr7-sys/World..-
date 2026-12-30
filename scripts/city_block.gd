@@ -109,24 +109,92 @@ func _create_buildings() -> void:
 			var height: float = heights[index]
 			var z_position: float = depth_positions[index]
 			var x_position := side * float(side_offsets[side_index])
-			var building := StaticBody3D.new()
-			building.name = "DistrictBuilding_%s_%d" % [str(side), index + 1]
+			var building := Node3D.new()
+			building.name = "EnterableBuilding_%s_%d" % [str(side), index + 1]
 			building.position = Vector3(x_position, height * 0.5, z_position)
 			add_child(building)
-			var mesh_instance := MeshInstance3D.new()
-			var mesh := BoxMesh.new()
-			mesh.size = Vector3(BUILDING_WIDTH, height, BUILDING_DEPTH)
-			mesh_instance.mesh = mesh
-			mesh_instance.material_override = concrete_material if index % 2 == 0 else dark_material
-			building.add_child(mesh_instance)
-			var collision := CollisionShape3D.new()
-			var shape := BoxShape3D.new()
-			shape.size = mesh.size
-			collision.shape = shape
-			building.add_child(collision)
+			_create_building_shell(building, height, side, concrete_material if index % 2 == 0 else dark_material)
 			_add_windows(building, height, side)
+			_create_interior_furnishing(building, side, index)
 
-func _add_windows(building: StaticBody3D, height: float, street_side: float) -> void:
+
+func _create_building_shell(building: Node3D, height: float, street_side: float, wall_material: Material) -> void:
+	var room_height := 3.0
+	var wall_thickness := 0.28
+	var half_width := BUILDING_WIDTH * 0.5
+	var half_depth := BUILDING_DEPTH * 0.5
+	_add_room_piece(building, "InteriorFloor", Vector3(0, -height * 0.5 + 0.12, 0), Vector3(BUILDING_WIDTH, 0.24, BUILDING_DEPTH), sidewalk_material)
+	_add_room_piece(building, "InteriorCeiling", Vector3(0, -height * 0.5 + room_height, 0), Vector3(BUILDING_WIDTH, 0.18, BUILDING_DEPTH), dark_material)
+	_add_room_piece(building, "InteriorBackWall", Vector3(street_side * half_width, -height * 0.5 + room_height * 0.5, 0), Vector3(wall_thickness, room_height, BUILDING_DEPTH), wall_material)
+	_add_room_piece(building, "InteriorSideWallA", Vector3(0, -height * 0.5 + room_height * 0.5, -half_depth), Vector3(BUILDING_WIDTH, room_height, wall_thickness), wall_material)
+	_add_room_piece(building, "InteriorSideWallB", Vector3(0, -height * 0.5 + room_height * 0.5, half_depth), Vector3(BUILDING_WIDTH, room_height, wall_thickness), wall_material)
+	var entrance_x := -street_side * half_width
+	_add_room_piece(building, "EntranceWallLeft", Vector3(entrance_x, -height * 0.5 + room_height * 0.5, -2.7), Vector3(wall_thickness, room_height, 3.6), wall_material)
+	_add_room_piece(building, "EntranceWallRight", Vector3(entrance_x, -height * 0.5 + room_height * 0.5, 2.7), Vector3(wall_thickness, room_height, 3.6), wall_material)
+	_add_room_piece(building, "UpperBuildingVolume", Vector3(0, -height * 0.5 + room_height + maxf((height - room_height) * 0.5, 0.1), 0), Vector3(BUILDING_WIDTH, maxf(height - room_height, 0.2), BUILDING_DEPTH), wall_material)
+
+func _create_interior_furnishing(building: Node3D, street_side: float, building_index: int) -> void:
+	var desk_material := _material(Color(0.20, 0.25, 0.28))
+	var terminal_material := _material(Color(0.12, 0.68, 0.78), 1.3)
+	var interior_y := -1.15
+	_add_box_visual_on(building, "InteriorDesk", Vector3(0, interior_y, 0.65), Vector3(2.0, 0.16, 0.8), desk_material)
+	_add_box_visual_on(building, "InteriorDeskLegA", Vector3(-0.75, interior_y - 0.55, 0.65), Vector3(0.12, 1.0, 0.12), dark_material)
+	_add_box_visual_on(building, "InteriorDeskLegB", Vector3(0.75, interior_y - 0.55, 0.65), Vector3(0.12, 1.0, 0.12), dark_material)
+	_add_box_visual_on(building, "InteriorDisplay", Vector3(0, interior_y + 0.52, 0.30), Vector3(0.95, 0.62, 0.10), terminal_material)
+	var terminal := Area3D.new()
+	terminal.name = "InteriorTerminal_%d" % building_index
+	terminal.position = Vector3(0, -height_floor_offset(), 0.1)
+	terminal.add_to_group("interior_terminals")
+	var shape_node := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 2.0
+	shape_node.shape = sphere
+	terminal.add_child(shape_node)
+	terminal.set_meta("display_name", _interior_terminal_title(building_index))
+	building.add_child(terminal)
+	var sign := Label3D.new()
+	sign.text = _interior_terminal_title(building_index)
+	sign.position = Vector3(0, 0.45, -1.0)
+	sign.font_size = 18
+	sign.modulate = Color(0.70, 0.90, 0.96)
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	building.add_child(sign)
+
+func height_floor_offset() -> float:
+	return 1.25
+
+func _interior_terminal_title(index: int) -> String:
+	var titles := ["CITY ARCHIVE", "SERVICE DIRECTORY", "COMMUNITY BULLETIN", "POWER STATUS", "ROUTE INFORMATION", "MAINTENANCE LOG", "WEATHER DESK", "VISITOR REGISTER"]
+	return titles[index % titles.size()]
+
+func _add_room_piece(parent: Node3D, node_name: String, local_position: Vector3, box_size: Vector3, material: Material) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = local_position
+	var visual := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	visual.mesh = mesh
+	visual.material_override = material
+	body.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = box_size
+	collision.shape = shape
+	body.add_child(collision)
+	parent.add_child(body)
+
+func _add_box_visual_on(parent: Node3D, node_name: String, local_position: Vector3, box_size: Vector3, material: Material) -> void:
+	var visual := MeshInstance3D.new()
+	visual.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	visual.mesh = mesh
+	visual.material_override = material
+	visual.position = local_position
+	parent.add_child(visual)
+
+func _add_windows(building: Node3D, height: float, street_side: float) -> void:
 	var floors := int(height / 2.8)
 	for floor_index in range(floors):
 		for window_index in range(2):
