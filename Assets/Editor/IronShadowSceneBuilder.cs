@@ -43,6 +43,7 @@ namespace IronShadow.Editor
             systems.AddComponent<IronShadow.CampaignProgress>();
             systems.AddComponent<IronShadow.MissionRuntime>();
             systems.AddComponent<IronShadow.MissionHud>();
+            systems.AddComponent<IronShadow.GameMenu>();
 
             CreateMarker("Objective_Beacon_A", new Vector3(-5f, 1f, 8f), false);
             CreateMarker("Objective_Beacon_B", new Vector3(0f, 1f, 12f), false);
