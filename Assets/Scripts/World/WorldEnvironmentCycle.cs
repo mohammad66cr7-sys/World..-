@@ -12,6 +12,12 @@ namespace IronShadow
         private float weatherClock;
         private bool raining;
 
+        public void Configure(Light directionalLight, ParticleSystem rainEffect)
+        {
+            sun = directionalLight;
+            rain = rainEffect;
+        }
+
         private void Update()
         {
             dayClock += Time.deltaTime;
