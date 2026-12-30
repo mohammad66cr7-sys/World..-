@@ -17,7 +17,7 @@ Branch: `main`
 - APK output path: `build/operation-iron-shadow.apk`.
 - ARMv7 and ARM64 architectures are enabled.
 - `.github/workflows/final-android-apk.yml` builds only when a GitHub Release is published.
-- The workflow imports project resources, exports a debug-signed APK for direct installation, checks that the APK exists and is a valid ZIP, then attaches it to the published GitHub Release.
+- The workflow relocates the image's Godot export templates/config into the active home directory and sets the Android Java SDK path, then imports project resources, exports a debug-signed APK for direct installation, checks that the APK exists and is a valid ZIP, then attaches it to the published GitHub Release.
 - Signing credentials are generated temporarily in the CI runner; no keystore or password is committed to the repository.
 - No APK has been created by this setup commit.
 
