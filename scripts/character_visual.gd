@@ -9,9 +9,12 @@ var right_arm: Node3D
 var left_leg: Node3D
 var right_leg: Node3D
 var torso: MeshInstance3D
+var head_mesh: MeshInstance3D
+var helmet_mesh: MeshInstance3D
+var vest_mesh: MeshInstance3D
 var time_passed := 0.0
 var gait := 0.0
-var airborne := false
+var airborne_blend := 0.0
 var current_profile := "vanguard"
 
 func _ready() -> void:
@@ -34,9 +37,9 @@ func _build_model() -> void:
 	var helmet_mat := _material(helmet_tint)
 
 	torso = _capsule("Torso", Vector3(0, 1.12, 0), Vector3(0.31, 0.68, 0), dark)
-	_capsule("Head", Vector3(0, 1.83, 0), Vector3(0.22, 0.46, 0), skin)
-	_capsule("Helmet", Vector3(0, 2.03, 0), Vector3(0.24, 0.50, 0), helmet_mat)
-	_capsule("Vest", Vector3(0, 1.25, -0.035), Vector3(0.28, 0.58, 0), accent)
+	head_mesh = _capsule("Head", Vector3(0, 1.83, 0), Vector3(0.22, 0.46, 0), skin)
+	helmet_mesh = _capsule("Helmet", Vector3(0, 2.03, 0), Vector3(0.24, 0.50, 0), helmet_mat)
+	vest_mesh = _capsule("Vest", Vector3(0, 1.25, -0.035), Vector3(0.28, 0.58, 0), accent)
 
 	left_arm = _limb("LeftArm", Vector3(-0.34, 1.48, 0), dark, 0.14, 0.52)
 	right_arm = _limb("RightArm", Vector3(0.34, 1.48, 0), dark, 0.14, 0.52)
@@ -78,16 +81,28 @@ func _limb(label: String, at: Vector3, material: Material, radius: float, length
 
 func set_motion(speed_ratio: float, is_airborne: bool, delta: float) -> void:
 	time_passed += delta
-	gait = move_toward(gait, clampf(speed_ratio, 0.0, 1.0), delta * 5.0)
-	airborne = is_airborne
-	var swing := sin(time_passed * (7.5 + gait * 5.0)) * gait * 0.72
-	left_leg.rotation.x = swing
-	right_leg.rotation.x = -swing
-	left_arm.rotation.x = -swing * 0.72
-	right_arm.rotation.x = swing * 0.72
-	if airborne:
-		left_arm.rotation.x = -0.85
-		right_arm.rotation.x = -0.85
-		left_leg.rotation.x = 0.35
-		right_leg.rotation.x = -0.35
-	torso.position.y = 1.12 + (sin(time_passed * 14.0) * 0.025 * gait if gait > 0.05 else 0.0)
+	var target_gait := clampf(speed_ratio, 0.0, 1.0)
+	gait = move_toward(gait, target_gait, delta * 5.5)
+	airborne_blend = move_toward(airborne_blend, 1.0 if is_airborne else 0.0, delta * 7.0)
+
+	var run_factor := smoothstep(0.48, 0.95, gait)
+	var cycle_speed := lerpf(7.0, 12.5, run_factor)
+	var stride := sin(time_passed * cycle_speed) * gait
+	var opposite_stride := sin(time_passed * cycle_speed + PI) * gait
+	var idle_breath := sin(time_passed * 1.8) * 0.012 * (1.0 - gait)
+	var walk_bob := absf(sin(time_passed * cycle_speed * 2.0)) * 0.045 * gait
+	var airborne_bob := 0.025 * airborne_blend
+
+	left_leg.rotation.x = lerpf(left_leg.rotation.x, stride * 0.72 + 0.18 * airborne_blend, delta * 10.0)
+	right_leg.rotation.x = lerpf(right_leg.rotation.x, opposite_stride * 0.72 - 0.18 * airborne_blend, delta * 10.0)
+	left_arm.rotation.x = lerpf(left_arm.rotation.x, -stride * 0.62 - 0.72 * airborne_blend, delta * 9.0)
+	right_arm.rotation.x = lerpf(right_arm.rotation.x, -opposite_stride * 0.62 - 0.72 * airborne_blend, delta * 9.0)
+
+	var body_lean := -0.10 * run_factor * gait
+	torso.rotation.x = lerpf(torso.rotation.x, body_lean - 0.08 * airborne_blend, delta * 6.0)
+	torso.rotation.z = lerpf(torso.rotation.z, sin(time_passed * cycle_speed) * 0.035 * gait, delta * 8.0)
+	torso.position.y = lerpf(torso.position.y, 1.12 + idle_breath + walk_bob + airborne_bob, delta * 9.0)
+
+	head_mesh.rotation.x = lerpf(head_mesh.rotation.x, 0.035 * gait + 0.06 * airborne_blend, delta * 6.0)
+	helmet_mesh.rotation.x = head_mesh.rotation.x
+	vest_mesh.rotation.x = torso.rotation.x * 0.75
