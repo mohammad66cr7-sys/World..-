@@ -11,7 +11,8 @@
 - [ ] Godot editor/runtime validation
 
 ## Milestone 2 — Vertical slice
-- [ ] One compact city block with original low-cost 3D assets
+- [x] Procedural compact city block with low-cost 3D geometry
+- [ ] Replace prototype geometry with original detailed art assets
 - [ ] Player animation state machine
 - [ ] Objective and checkpoint system expansion
 - [ ] Non-graphic arcade encounter prototype
