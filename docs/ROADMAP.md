@@ -52,6 +52,7 @@
 - [x] Optional timed mission challenges with countdown display and one-time bonus XP for timely completion
 - [x] Difficulty presets affect challenge duration, mission XP rewards and movement handling
 - [x] End-of-mission performance report with time, XP, discoveries, optional activities and final rank
+- [x] Persistent achievement tracking and main-menu achievement board with seven unlockable milestones
 - [ ] Additional missions and environments
 - [x] Mission-aware dynamic weather cycle with clear, cloudy, rain and fog phases
 - [x] Continuous day/night cycle with dawn, daylight, sunset and night transitions
