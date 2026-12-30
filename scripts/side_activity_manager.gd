@@ -33,7 +33,6 @@ func _process(delta: float) -> void:
 
 func _create_activities() -> void:
 	var pool: Array = ACTIVITY_POOL.duplicate(true)
-	var seed_value := abs(Campaign.selected_mission.hash())
 	pool.shuffle()
 	var selected: Array = []
 	for index in range(3):
