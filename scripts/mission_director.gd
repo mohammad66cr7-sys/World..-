@@ -27,6 +27,12 @@ func start_mission(mission_id: String) -> void:
 		"evac_route":
 			current_objective = "Reach the evacuation marker"
 			objective_description = "Cross the city block and reach the final evacuation marker."
+		"power_grid":
+			current_objective = "Reach the power control point"
+			objective_description = "Follow the illuminated municipal markers to the control point and confirm the district status."
+		"safe_passage":
+			current_objective = "Guide the group to the safe meeting point"
+			objective_description = "Stay on the marked community route and reach the designated safe meeting point."
 		_:
 			current_objective = "Reach the extraction marker"
 			objective_description = "Move through the test area and reach the marked zone."
