@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/companion_manager.gd" id="9_companion_manager"]
 [ext_resource type="Script" path="res://scripts/weather_controller.gd" id="10_weather"]
 [ext_resource type="Script" path="res://scripts/vehicle_manager.gd" id="11_vehicle"]
+[ext_resource type="Script" path="res://scripts/interactable_manager.gd" id="12_interactables"]
 
 [sub_resource type="Environment" id="Environment_city"]
 background_mode = 1
@@ -102,6 +103,9 @@ script = ExtResource("9_companion_manager")
 
 [node name="VehicleManager" type="Node3D" parent="."]
 script = ExtResource("11_vehicle")
+
+[node name="InteractableManager" type="Node3D" parent="."]
+script = ExtResource("12_interactables")
 
 [node name="TrainingDroneA" type="CharacterBody3D" parent="."]
 position = Vector3(-5, 0.5, -2)
