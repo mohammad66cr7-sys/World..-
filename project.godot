@@ -13,6 +13,7 @@ GameSettings="*res://scripts/game_settings.gd"
 GameProgress="*res://scripts/game_progress.gd"
 Progression="*res://scripts/progression.gd"
 Campaign="*res://scripts/campaign.gd"
+StoryManager="*res://scripts/story_manager.gd"
 
 [display]
 window/size/viewport_width=1280
