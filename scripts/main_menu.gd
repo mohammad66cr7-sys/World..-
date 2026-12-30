@@ -60,10 +60,17 @@ func _build_interface() -> void:
 	_update_character_buttons()
 
 	var start := Button.new()
-	start.text = "START OPERATION"
-	start.custom_minimum_size.y = 56
-	start.pressed.connect(_start_game)
+	start.text = "NEW OPERATION"
+	start.custom_minimum_size.y = 52
+	start.pressed.connect(_start_new_game)
 	menu_column.add_child(start)
+
+	var continue_button := Button.new()
+	continue_button.text = "CONTINUE OPERATION"
+	continue_button.custom_minimum_size.y = 52
+	continue_button.disabled = not GameProgress.has_progress
+	continue_button.pressed.connect(_continue_game)
+	menu_column.add_child(continue_button)
 
 	var settings_button := Button.new()
 	settings_button.text = "SETTINGS"
@@ -142,8 +149,17 @@ func _update_character_buttons() -> void:
 		var button: Button = character_buttons[profile_id]
 		button.disabled = profile_id == selected_character
 
-func _start_game() -> void:
+func _start_new_game() -> void:
+	GameProgress.clear_progress()
 	GameSettings.selected_character = selected_character
+	GameSettings.save_settings()
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+func _continue_game() -> void:
+	if not GameProgress.load_progress():
+		return
+	GameSettings.selected_character = GameProgress.selected_character
+	GameSettings.difficulty = GameProgress.difficulty
 	GameSettings.save_settings()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
