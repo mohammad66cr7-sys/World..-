@@ -18,6 +18,11 @@ func _ready() -> void:
 	player.pulse_feedback.connect(hud.set_feedback)
 	Progression.progression_changed.connect(_refresh_progression_hud)
 	for drone in get_tree().get_nodes_in_group("training_drones"):
+		var is_drone_mission := Campaign.selected_mission == "drone_sweep"
+		drone.visible = is_drone_mission
+		drone.set_physics_process(is_drone_mission)
+		drone.collision_layer = 1 if is_drone_mission else 0
+		drone.collision_mask = 1 if is_drone_mission else 0
 		if drone.has_signal("drone_disabled"):
 			drone.drone_disabled.connect(_on_drone_disabled)
 
