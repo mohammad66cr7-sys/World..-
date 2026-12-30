@@ -61,3 +61,11 @@ Source inventory and dependency review completed. The project is not yet release
 - Kept the pass lightweight: no new texture downloads, heavy post-processing, or extra runtime scene objects were introduced.
 - Re-fetched the updated file and verified the new roughness/metallic assignments and all mission palette entries.
 - Visual appearance and mobile frame-time still require an actual Godot render/device check; no runtime test or APK was produced.
+
+
+## Stage 3 — operator visual material pass (2026-12-30)
+
+- Updated `scripts/character_visual.gd` to assign separate material roughness/metallic profiles to fabric/body surfaces, accent panels, skin, and helmet surfaces.
+- Preserved operator profile palettes, geometry generation, gear-style branches, and animation logic.
+- Re-fetched the file and verified the material helper and profile-specific finish values.
+- This is a source-level visual refinement; final appearance and performance still need an actual render on a supported device. No APK was built.
