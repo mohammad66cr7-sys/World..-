@@ -22,7 +22,8 @@ var cosmetics_option: OptionButton
 var cosmetics_status: Label
 var story_column: VBoxContainer
 var story_mission_id := "training_sector"
-var character_buttons: Dictionary = {}\nvar character_status_labels: Dictionary = {}
+var character_buttons: Dictionary = {}
+var character_status_labels: Dictionary = {}
 var upgrade_labels: Dictionary = {}
 var mission_buttons: Dictionary = {}
 var mission_status_labels: Dictionary = {}
