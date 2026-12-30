@@ -59,6 +59,7 @@ namespace IronShadow
         {
             if (IsComplete || Current.requiredInteractions <= 0) return;
             InteractionCount = Mathf.Min(Current.requiredInteractions, InteractionCount + 1);
+            AudioDirector.PlayObjective();
             ProgressChanged?.Invoke(Current, InteractionCount);
         }
 
@@ -70,6 +71,7 @@ namespace IronShadow
             if (!CanCompleteAtDestination()) return;
             IsComplete = true;
             if (campaign != null) campaign.CompleteMission(SelectedMission);
+            AudioDirector.PlayMissionComplete();
             Completed?.Invoke(Current);
         }
     }
