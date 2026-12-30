@@ -24,7 +24,8 @@
 
 ## Milestone 3 — Campaign systems
 - [ ] Character-specific models, equipment, voices, and abilities
-- [ ] Branching dialogue and story cinematics
+- [x] Mission story briefings, character dialogue and saved narrative response choices
+- [ ] Multi-scene branching dialogue and story cinematics
 - [ ] Expanded NPC behaviors and encounter variety
 - [ ] Cosmetic unlocks and expanded save slots
 
