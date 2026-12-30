@@ -21,10 +21,10 @@ func _build_model() -> void:
 	var skin := _material(Color(0.48, 0.37, 0.29, 1.0))
 	var helmet_mat := _material(Color(0.10, 0.14, 0.13, 1.0))
 
-	torso = _capsule("Torso", Vector3(0, 1.12, 0), Vector3(0.48, 0.68, 0), dark)
-	_capsule("Head", Vector3(0, 1.83, 0), Vector3(0.25, 0.27, 0), skin)
-	_capsule("Helmet", Vector3(0, 2.03, 0), Vector3(0.29, 0.18, 0), helmet_mat)
-	_capsule("Vest", Vector3(0, 1.25, -0.035), Vector3(0.5, 0.42, 0), accent)
+	torso = _capsule("Torso", Vector3(0, 1.12, 0), Vector3(0.31, 0.68, 0), dark)
+	_capsule("Head", Vector3(0, 1.83, 0), Vector3(0.22, 0.46, 0), skin)
+	_capsule("Helmet", Vector3(0, 2.03, 0), Vector3(0.24, 0.50, 0), helmet_mat)
+	_capsule("Vest", Vector3(0, 1.25, -0.035), Vector3(0.28, 0.58, 0), accent)
 
 	left_arm = _limb("LeftArm", Vector3(-0.34, 1.48, 0), dark, 0.14, 0.52)
 	right_arm = _limb("RightArm", Vector3(0.34, 1.48, 0), dark, 0.14, 0.52)
