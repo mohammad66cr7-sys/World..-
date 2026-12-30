@@ -40,6 +40,8 @@ namespace IronShadow
                 raining = !raining;
                 if (rain != null)
                 {
+                    var emission = rain.emission;
+                    emission.rateOverTime = raining ? 420f : 0f;
                     if (raining) rain.Play();
                     else rain.Stop(true, ParticleSystemStopBehavior.StopEmitting);
                 }
