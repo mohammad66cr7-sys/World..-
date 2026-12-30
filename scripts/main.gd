@@ -11,6 +11,7 @@ extends Node3D
 @onready var interactable_manager: Node = $InteractableManager
 @onready var side_activity_manager: Node = $SideActivityManager
 @onready var city_event_manager: Node = $CityEventManager
+@onready var collectible_manager: Node = $CollectibleManager
 
 var current_interaction_prompt := ""
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	vehicle_manager.feedback.connect(hud.set_feedback)
 	interactable_manager.panel_activated.connect(_on_panel_activated)
 	side_activity_manager.activity_completed.connect(_on_side_activity_completed)
+	collectible_manager.collectible_completed.connect(_on_collectible_completed)
 	city_event_manager.event_notice.connect(hud.set_feedback)
 	player.interaction_requested.connect(_on_interaction_requested)
 	hud.interact_requested.connect(_on_interaction_requested)
@@ -79,6 +81,8 @@ func _update_interaction_prompt() -> void:
 	var prompt := ""
 	if interactable_manager.has_nearby_panel():
 		prompt = "USE PANEL"
+	elif collectible_manager.has_nearby_item():
+		prompt = "HIDDEN ITEM • " + collectible_manager.get_nearby_title()
 	elif side_activity_manager.has_nearby_activity():
 		prompt = "OPTIONAL ACTIVITY"
 	elif npc_manager.has_nearby_npc():
@@ -89,6 +93,8 @@ func _update_interaction_prompt() -> void:
 			hud.set_interaction_prompt("", false)
 		elif interactable_manager.has_nearby_panel():
 			hud.set_interaction_prompt("USE PANEL", true)
+		elif collectible_manager.has_nearby_item():
+			hud.set_interaction_prompt("COLLECT • " + collectible_manager.get_nearby_title(), true)
 		elif side_activity_manager.has_nearby_activity():
 			hud.set_interaction_prompt("OPTIONAL ACTIVITY", true)
 		else:
@@ -97,14 +103,20 @@ func _update_interaction_prompt() -> void:
 func _on_interaction_requested() -> void:
 	if interactable_manager.has_nearby_panel():
 		interactable_manager.interact()
-	elif side_activity_manager.has_nearby_activity():
-		side_activity_manager.interact()
+	elif collectible_manager.has_nearby_item():
+		collectible_manager.interact()
+	else:
+		npc_manager.interact()
 	else:
 		npc_manager.interact()
 
 func _on_side_activity_completed(_activity_id: String, title: String, reward: int) -> void:
 	Progression.add_experience(reward)
 	hud.set_feedback("SIDE ACTIVITY COMPLETE • %s • +%d XP" % [title, reward])
+
+func _on_collectible_completed(_item_id: String, title: String, reward: int) -> void:
+	Progression.add_experience(reward)
+	hud.set_feedback("SECRET FOUND • %s • +%d XP" % [title, reward])
 
 func _on_panel_activated(panel_id: String, detail: String) -> void:
 	mission_director.register_panel_activated(panel_id, detail)
