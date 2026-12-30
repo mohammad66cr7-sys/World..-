@@ -21,6 +21,7 @@
 - [ ] Godot editor/runtime validation of mission flow and mobile UI
 - [x] Mission-specific district palettes, landmark structures and street dressing for all three campaign missions
 - [ ] Further expand each mission into a separately authored scene with unique traversal and encounter beats
+- [x] Expanded procedural street dressing, street-facing facade windows, lamp posts, crosswalks, road-edge markers and benches
 - [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
