@@ -1,0 +1,14 @@
+extends Node3D
+
+@onready var mission_director: Node = $MissionDirector
+@onready var hud: CanvasLayer = $HUD
+@onready var extraction_zone: Area3D = $ExtractionZone
+
+func _ready() -> void:
+    mission_director.objective_changed.connect(hud.set_objective)
+    mission_director.mission_completed.connect(hud.show_completion)
+    extraction_zone.body_entered.connect(_on_extraction_zone_body_entered)
+
+func _on_extraction_zone_body_entered(body: Node3D) -> void:
+    if body.is_in_group("player"):
+        mission_director.complete_first_objective()
