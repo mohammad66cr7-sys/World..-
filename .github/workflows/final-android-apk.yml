@@ -19,26 +19,20 @@ jobs:
         with:
           lfs: true
 
-      - name: Configure Godot Android environment
+      - name: Verify build tools
         shell: bash
         run: |
-          mkdir -p ~/.local/share/godot/export_templates ~/.config
-          if [ -d /root/.config/godot ]; then
-            mv /root/.config/godot ~/.config/godot
-          fi
-          if [ -d "/root/.local/share/godot/export_templates/4.3.stable" ]; then
-            mv "/root/.local/share/godot/export_templates/4.3.stable" ~/.local/share/godot/export_templates/4.3.stable
-          fi
-          if [ -f ~/.config/godot/editor_settings-4.3.tres ]; then
-            echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> ~/.config/godot/editor_settings-4.3.tres
-          fi
+          godot --version
+          java -version
+          keytool -help >/dev/null 2>&1
+          mkdir -p .godot build
 
-      - name: Prepare debug signing for sideloadable APK
+      - name: Prepare temporary debug signing for direct installation
         shell: bash
         run: |
-          mkdir -p /root/.android .godot build
+          mkdir -p /root/.android
           keytool -genkeypair -v \
-            -keystore /root/.android/debug.keystore \
+            -keystore /root/.android/iron-shadow-ci-debug.keystore \
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
@@ -47,7 +41,7 @@ jobs:
           cat > .godot/export_credentials.cfg <<'EOF'
           [preset.0]
           [preset.0.options]
-          keystore/debug="/root/.android/debug.keystore"
+          keystore/debug="/root/.android/iron-shadow-ci-debug.keystore"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
           EOF
