@@ -109,3 +109,10 @@ Source inventory and dependency review completed. The project is not yet release
 - The accumulated elapsed time is used for weather phase timing, day-cycle timing and transition interpolation so elapsed time is not discarded between updates.
 - Re-fetched the file and verified the accumulator, 10 Hz interval, early-return gate and accumulated-delta usage.
 - This is a source-level optimization only; Godot runtime profiling is still required to measure actual CPU/GPU benefit and check visual smoothness on Android. No APK was built.
+
+
+## Stage 4 — decorative shadow cost reduction (2026-12-30)
+
+- Disabled shadow casting for meshes created by the two decorative box helpers in `scripts/city_block.gd` (street dressing, landmarks and interior furnishing visuals). This avoids spending shadow-map work on small decorative meshes; primary scene lighting and building shell geometry are not changed by these helper edits.
+- Re-fetched the file and verified both helper functions contain the shadow-casting setting.
+- Visual shadow appearance and performance impact must still be checked in Godot on Android. No APK was built.
