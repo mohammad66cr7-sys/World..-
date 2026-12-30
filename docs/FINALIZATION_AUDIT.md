@@ -23,7 +23,7 @@ Audit date: 2026-12-30
 
 ## Blocking findings for Stage 2
 1. scripts/main_menu.gd contains a literal backslash-n sequence between two variable declarations: the character_buttons declaration is followed by the characters \\n and then the character_status_labels declaration. This is a GDScript syntax defect, not a normal line break.
-2. scripts/mission_map_loader.gd references res://scenes/maps/training_sector.tscn, but that file is absent from the current recursive repository tree. The other four mission map scenes exist.
+2. Correction after direct path fetch: res://scenes/maps/training_sector.tscn DOES exist on main and is a valid-looking wrapper around scripts/city_block.gd. The earlier recursive-tree inventory was incomplete; this is not a missing-file blocker.
 3. The four existing mission map scenes are thin wrappers around scripts/city_block.gd; their runtime layouts and mission-specific behavior have not been validated in Godot.
 4. The repository has no recorded Godot editor/runtime validation result. Source presence alone does not establish that scenes parse, signals connect, or gameplay flows work.
 5. Android export/signing configuration and device performance have not been validated.
@@ -33,6 +33,11 @@ Audit date: 2026-12-30
 - No intermediate APK is to be created.
 - The final APK is deferred until all six finalization stages are complete.
 - The 5–8 hour campaign and 300–600 MB size remain goals, not verified outcomes.
+
+## Stage 2 update
+- Repaired the malformed declaration boundary in scripts/main_menu.gd by replacing the literal backslash-n characters with a real line break.
+- Directly fetched and confirmed scenes/maps/training_sector.tscn exists. The earlier missing-file finding was an inventory error and is withdrawn.
+- The four other mission map scene wrappers also exist; their runtime behavior remains untested.
 
 ## Stage 1 result
 Source inventory and dependency review completed. The project is not yet release-ready. Stage 2 must address the confirmed source-level blockers and continue static validation before visual polish or Android packaging.
