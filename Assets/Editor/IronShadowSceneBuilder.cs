@@ -16,7 +16,7 @@ namespace IronShadow.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Greybridge_Ground";
-            ground.transform.localScale = new Vector3(8f, 1f, 8f);
+            ground.transform.localScale = new Vector3(12f, 1f, 12f);
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.48f, 0.52f, 0.58f);
@@ -85,9 +85,9 @@ namespace IronShadow.Editor
             var glass = MakeMaterial(new Color(0.12f, 0.28f, 0.36f));
             var gold = MakeMaterial(new Color(0.72f, 0.52f, 0.22f));
 
-            CreateBlock("Main_Road", new Vector3(0f, 0.035f, 15f), new Vector3(9f, 0.08f, 58f), asphalt);
-            CreateBlock("West_Sidewalk", new Vector3(-5.3f, 0.08f, 15f), new Vector3(1.4f, 0.16f, 58f), sidewalk);
-            CreateBlock("East_Sidewalk", new Vector3(5.3f, 0.08f, 15f), new Vector3(1.4f, 0.16f, 58f), sidewalk);
+            CreateBlock("Main_Road", new Vector3(0f, 0.035f, 25f), new Vector3(9f, 0.08f, 78f), asphalt);
+            CreateBlock("West_Sidewalk", new Vector3(-5.3f, 0.08f, 25f), new Vector3(1.4f, 0.16f, 78f), sidewalk);
+            CreateBlock("East_Sidewalk", new Vector3(5.3f, 0.08f, 25f), new Vector3(1.4f, 0.16f, 78f), sidewalk);
 
             float[] positions = { -8f, 3f, 16f, 29f, 42f };
             for (int i = 0; i < positions.Length; i++)
