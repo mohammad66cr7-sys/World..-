@@ -302,7 +302,7 @@ func _create_visual_accents() -> void:
 		_add_box_visual("CurbPaint_%d" % index, Vector3(5.58, 0.17, z_position), Vector3(0.08, 0.035, 1.15), paint)
 	# Small planted areas soften the hard street geometry.
 	for index in range(4):
-		var side := -1.0 if index % 2 == 0 else 1.0
+		var side: float = -1.0 if index % 2 == 0 else 1.0
 		var z_position := -18.0 + float(index) * 12.0
 		_add_box_visual("PlanterBase_%d" % index, Vector3(side * 7.0, 0.32, z_position), Vector3(1.25, 0.58, 1.1), dark_material)
 		_add_box_visual("PlanterSoil_%d" % index, Vector3(side * 7.0, 0.63, z_position), Vector3(1.08, 0.08, 0.92), road_material)
@@ -319,7 +319,7 @@ func _create_visual_accents() -> void:
 			_add_box_visual("DrainageSlot_%d_%d" % [index, slot_index], Vector3(side * 5.72, 0.211, z_position - 0.25 + float(slot_index) * 0.25), Vector3(0.30, 0.012, 0.045), dark_material)
 	for index in range(4):
 		var side := -1.0 if index % 2 == 0 else 1.0
-		var z_position := 12.0 + float(index / 2) * 1.1
+		var z_position: float = 12.0 + float(index / 2) * 1.1
 		_add_box_visual("WalkwayBollard_%d" % index, Vector3(side * 4.9, 0.48, z_position), Vector3(0.20, 0.88, 0.20), dark_material)
 		_add_box_visual("WalkwayBollardBand_%d" % index, Vector3(side * 4.9, 0.66, z_position), Vector3(0.215, 0.12, 0.215), accent_material)
 	# Mission district wayfinding plates.
