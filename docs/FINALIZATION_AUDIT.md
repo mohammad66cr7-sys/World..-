@@ -116,3 +116,10 @@ Source inventory and dependency review completed. The project is not yet release
 - Disabled shadow casting for meshes created by the two decorative box helpers in `scripts/city_block.gd` (street dressing, landmarks and interior furnishing visuals). This avoids spending shadow-map work on small decorative meshes; primary scene lighting and building shell geometry are not changed by these helper edits.
 - Re-fetched the file and verified both helper functions contain the shadow-casting setting.
 - Visual shadow appearance and performance impact must still be checked in Godot on Android. No APK was built.
+
+
+## Stage 4 — balanced first-run graphics default (2026-12-30)
+
+- Changed the fresh-install graphics quality default and missing-config fallback from `high` to `medium` in `scripts/game_settings.gd`. Existing saved user choices remain respected because loaded settings still take precedence.
+- The current quality toggle in `scripts/main.gd` controls directional-light shadows, so the balanced default avoids enabling those shadows on first launch while keeping the user able to choose High in settings.
+- Re-fetched and verified both default and fallback values. This is a conservative configuration choice, not a measured benchmark; actual FPS and visual quality still require Godot/device testing. No APK was built.
