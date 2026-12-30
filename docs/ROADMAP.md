@@ -29,6 +29,7 @@
 - [x] Add facade neon panels, illuminated building labels, road reflectors, curb paint, sidewalk planters and district signage
 - [x] Add safe proximity-based cosmetic environment responses with one-time beacon color changes and brief visual pulses
 - [x] Add proximity-based building object interactions: doors, interior lights, public displays, elevator indicators and story plaques
+- [x] Add smooth visual feedback to city interactions with pulsing halos, local light flashes and object response animation
 - [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
