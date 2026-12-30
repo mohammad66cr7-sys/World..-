@@ -3,7 +3,7 @@ extends Node
 const SAVE_PATH := "user://iron_shadow_settings.cfg"
 var selected_character := "vanguard"
 var difficulty := "normal"
-var graphics_quality := "high"
+var graphics_quality := "medium"
 var master_volume := 0.8
 
 func _ready() -> void:
@@ -24,7 +24,7 @@ func load_settings() -> void:
 		return
 	selected_character = str(config.get_value("game", "selected_character", "vanguard"))
 	difficulty = str(config.get_value("game", "difficulty", "normal"))
-	graphics_quality = str(config.get_value("game", "graphics_quality", "high"))
+	graphics_quality = str(config.get_value("game", "graphics_quality", "medium"))
 	master_volume = float(config.get_value("game", "master_volume", 0.8))
 
 func get_mission_time_multiplier() -> float:
