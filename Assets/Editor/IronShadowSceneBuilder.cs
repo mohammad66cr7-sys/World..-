@@ -54,10 +54,22 @@ namespace IronShadow.Editor
             systems.AddComponent<IronShadow.MissionHud>();
             systems.AddComponent<IronShadow.GameMenu>();
 
-            CreateMarker("Objective_Beacon_A", new Vector3(-5f, 1f, 8f), false);
-            CreateMarker("Objective_Beacon_B", new Vector3(0f, 1f, 12f), false);
-            CreateMarker("Objective_Beacon_C", new Vector3(5f, 1f, 8f), false);
-            CreateMarker("Mission_Destination", new Vector3(0f, 1f, 20f), true);
+            // Mission 1: visit three signal beacons.
+            CreateMarker("Signal_Beacon_A", new Vector3(-5f, 1f, 8f), false, 1);
+            CreateMarker("Signal_Beacon_B", new Vector3(0f, 1f, 12f), false, 1);
+            CreateMarker("Signal_Beacon_C", new Vector3(5f, 1f, 8f), false, 1);
+
+            // Mission 3: inspect three civic control stations.
+            CreateControlStation("Control_Station_A", new Vector3(-7f, 1f, 28f), 3);
+            CreateControlStation("Control_Station_B", new Vector3(0f, 1f, 34f), 3);
+            CreateControlStation("Control_Station_C", new Vector3(7f, 1f, 28f), 3);
+
+            // Mission 4: meet three community members at the safe route.
+            CreateCommunityMember("Community_Member_A", new Vector3(-3f, 1f, 39f), 4);
+            CreateCommunityMember("Community_Member_B", new Vector3(3f, 1f, 43f), 4);
+            CreateCommunityMember("Community_Member_C", new Vector3(-3f, 1f, 47f), 4);
+
+            CreateMarker("Mission_Destination", new Vector3(0f, 1f, 55f), true);
 
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Greybridge_Prototype.unity");
             AssetDatabase.SaveAssets();
@@ -166,19 +178,40 @@ namespace IronShadow.Editor
             return material;
         }
 
-        private static void CreateMarker(string objectName, Vector3 position, bool destination)
+        private static void CreateMarker(string objectName, Vector3 position, bool destination, int missionIndex = -1)
         {
             var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             marker.name = objectName;
             marker.transform.position = position;
             marker.transform.localScale = destination
-                ? new Vector3(1.8f, 0.08f, 1.8f)
-                : new Vector3(0.8f, 0.08f, 0.8f);
+                ? new Vector3(2.2f, 0.08f, 2.2f)
+                : new Vector3(1.1f, 0.08f, 1.1f);
 
             var trigger = marker.GetComponent<Collider>();
             trigger.isTrigger = true;
             var script = marker.AddComponent<IronShadow.MissionMarker>();
-            script.Configure(destination);
+            script.Configure(destination, missionIndex);
+        }
+
+        private static void CreateControlStation(string name, Vector3 position, int missionIndex)
+        {
+            var station = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            station.name = name;
+            station.transform.position = position + Vector3.up * 0.9f;
+            station.transform.localScale = new Vector3(1.1f, 1.8f, 0.55f);
+            station.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.16f, 0.38f, 0.42f));
+            CreateMarker(name + "_Inspect_Area", position, false, missionIndex);
+        }
+
+        private static void CreateCommunityMember(string name, Vector3 position, int missionIndex)
+        {
+            var person = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            person.name = name;
+            person.transform.position = position + Vector3.up * 0.9f;
+            person.transform.localScale = new Vector3(0.62f, 0.9f, 0.62f);
+            person.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.68f, 0.55f, 0.39f));
+            Object.DestroyImmediate(person.GetComponent<Collider>());
+            CreateMarker(name + "_Talk_Area", position, false, missionIndex);
         }
     }
 }
