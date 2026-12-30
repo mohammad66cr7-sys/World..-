@@ -15,6 +15,7 @@ Progression="*res://scripts/progression.gd"
 Campaign="*res://scripts/campaign.gd"
 StoryManager="*res://scripts/story_manager.gd"
 Cosmetics="*res://scripts/cosmetics.gd"
+AchievementManager="*res://scripts/achievement_manager.gd"
 
 [display]
 window/size/viewport_width=1280
