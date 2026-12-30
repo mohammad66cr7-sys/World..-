@@ -13,14 +13,13 @@
 - [x] Procedural character placeholder and motion animation foundation
 - [x] Three selectable character profiles
 - [x] Main menu, settings and pause menu
-- [x] Local campaign save, checkpoint position, and objective-state persistence
-- [x] Periodic autosave and save-on-objective-completion
-- [x] Training drone encounter prototype
-- [x] Basic drone awareness and approach behavior
-- [x] Abstract training pulse interaction and drone deactivation
+- [x] Local campaign save and checkpoint position
+- [x] Training drone encounter and abstract pulse interaction
 - [x] Player shield meter and checkpoint recovery
-- [x] On-screen training pulse button
-- [ ] Godot editor/runtime validation of encounter and mobile UI
+- [x] Persistent XP and level progression
+- [x] Upgrade points and upgrade menu
+- [x] Mobility, shield capacity and pulse-range upgrades
+- [ ] Godot editor/runtime validation of encounter, progression and mobile UI
 - [ ] Replace prototype geometry with original detailed art assets
 - [ ] Imported rigged character and polished animation state machine
 
@@ -28,8 +27,7 @@
 - [ ] Character-specific models, equipment, voices, and abilities
 - [ ] Mission progression and branching dialogue
 - [ ] Expanded NPC behaviors and encounter variety
-- [ ] Upgrade and cosmetic menus
-- [ ] Expanded checkpoint and save-slot system
+- [ ] Cosmetic unlocks and expanded save slots
 
 ## Milestone 4 — Content and polish
 - [ ] Additional missions and environments
