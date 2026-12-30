@@ -57,7 +57,8 @@
 - [x] Mission-aware dynamic weather cycle with clear, cloudy, rain and fog phases
 - [x] Continuous day/night cycle with dawn, daylight, sunset and night transitions
 - [x] Driveable utility transport prototype with enter/exit and mobile interaction
-- [ ] Audio, accessibility, localization
+- [x] Procedural audio layer with menu music, city ambience, rain, footsteps and interaction effects
+- [ ] Accessibility and localization
 - [ ] Performance profiling and asset-size budget
 
 ## Milestone 5 — Release preparation
