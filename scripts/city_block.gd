@@ -113,6 +113,7 @@ func _create_buildings() -> void:
 			var building := Node3D.new()
 			building.name = "EnterableBuilding_%s_%d" % [str(side), index + 1]
 			building.position = Vector3(x_position, height * 0.5, z_position)
+			building.add_to_group("enterable_buildings")
 			add_child(building)
 			_create_building_shell(building, height, side, concrete_material if index % 2 == 0 else dark_material)
 			_add_windows(building, height, side)
