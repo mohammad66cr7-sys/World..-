@@ -33,10 +33,10 @@ func apply_profile(profile_id: String) -> void:
 	_build_model()
 
 func _build_model() -> void:
-	var dark := _material(body_tint)
-	var accent := _material(accent_tint)
-	var skin := _material(Color(0.48, 0.37, 0.29, 1.0))
-	var helmet_mat := _material(helmet_tint)
+	var dark := _material(body_tint, 0.06, 0.84)
+	var accent := _material(accent_tint, 0.16, 0.68)
+	var skin := _material(Color(0.48, 0.37, 0.29, 1.0), 0.0, 0.92)
+	var helmet_mat := _material(helmet_tint, 0.22, 0.56)
 	var torso_width := float(profile_data.get("torso_width", 0.31))
 	var shoulder_width := float(profile_data.get("shoulder_width", 0.72))
 	var leg_width := float(profile_data.get("leg_width", 0.17))
@@ -71,10 +71,11 @@ func _build_model() -> void:
 		_box("RightToolPouch", Vector3(0.20, 1.05, -0.18), Vector3(0.15, 0.22, 0.13), accent)
 		_box("SupportPatch", Vector3(0.16, 1.42, -0.19), Vector3(0.12, 0.12, 0.06), helmet_mat)
 
-func _material(color: Color) -> StandardMaterial3D:
+func _material(color: Color, surface_metallic: float = 0.0, surface_roughness: float = 0.82) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.88
+	material.metallic = surface_metallic
+	material.roughness = surface_roughness
 	return material
 
 func _capsule(label: String, at: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
