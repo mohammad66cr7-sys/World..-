@@ -33,6 +33,7 @@ namespace IronShadow.Editor
             var capsule = player.AddComponent<CharacterController>();
             capsule.height = 1.8f; capsule.radius = 0.38f;
             player.AddComponent<IronShadow.ThirdPersonMover>();
+            CreateCompanion(player.transform);
 
             var cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
@@ -127,6 +128,18 @@ namespace IronShadow.Editor
             controller.Configure(player, cameraRig, mobileInput);
         }
 
+
+
+        private static void CreateCompanion(Transform player)
+        {
+            var companion = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            companion.name = "Community_Companion";
+            companion.transform.position = player.position + new Vector3(-1.5f, 0f, -2f);
+            companion.transform.localScale = new Vector3(0.72f, 0.9f, 0.72f);
+            companion.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.22f, 0.48f, 0.42f));
+            Object.DestroyImmediate(companion.GetComponent<Collider>());
+            companion.AddComponent<IronShadow.CommunityCompanion>().Configure(player);
+        }
 
         private static void CreateBuildingInterior()
         {
@@ -301,7 +314,17 @@ namespace IronShadow.Editor
             person.transform.localScale = new Vector3(0.62f, 0.9f, 0.62f);
             person.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.68f, 0.55f, 0.39f));
             Object.DestroyImmediate(person.GetComponent<Collider>());
-            CreateMarker(name + "_Talk_Area", position, false, missionIndex);
+            var talkZone = person.AddComponent<SphereCollider>();
+            talkZone.isTrigger = true;
+            talkZone.radius = 2.5f;
+            var npc = person.AddComponent<IronShadow.CommunityNpc>();
+            string[] lines =
+            {
+                "The streets are unsettled, but our neighbours are staying together.",
+                "The civic hall is our meeting point. Please check that the route is clear.",
+                "Thank you for listening. We are ready to move when you are."
+            };
+            npc.Configure(name.Replace("_", " "), lines, name.EndsWith("_A"));
         }
     }
 }
