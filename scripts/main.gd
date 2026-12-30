@@ -22,6 +22,7 @@ var mission_report_shown := false
 const AUTOSAVE_INTERVAL := 12.0
 
 func _ready() -> void:
+	AudioManager.play_gameplay_audio()
 	mission_director.objective_changed.connect(hud.set_objective)
 	mission_director.mission_completed.connect(_on_mission_completed)
 	mission_director.challenge_status_changed.connect(hud.set_challenge_status)
@@ -118,21 +119,27 @@ func _update_interaction_prompt() -> void:
 func _on_interaction_requested() -> void:
 	if interactable_manager.has_nearby_panel():
 		interactable_manager.interact()
+		AudioManager.play_interaction()
 	elif collectible_manager.has_nearby_item():
 		collectible_manager.interact()
+		AudioManager.play_interaction()
 	elif side_activity_manager.has_nearby_activity():
 		side_activity_manager.interact()
+		AudioManager.play_interaction()
 	else:
 		npc_manager.interact()
+		AudioManager.play_interaction()
 
 func _on_side_activity_completed(activity_id: String, title: String, reward: int) -> void:
 	AchievementManager.record_activity(Campaign.selected_mission, activity_id)
 	Progression.add_experience(reward)
+	AudioManager.play_effect("success")
 	hud.set_feedback("SIDE ACTIVITY COMPLETE • %s • +%d XP" % [title, reward])
 
 func _on_collectible_completed(item_id: String, title: String, reward: int) -> void:
 	AchievementManager.record_collectible(Campaign.selected_mission, item_id)
 	Progression.add_experience(reward)
+	AudioManager.play_effect("success")
 	hud.set_feedback("SECRET FOUND • %s • +%d XP" % [title, reward])
 
 func _on_panel_activated(panel_id: String, detail: String) -> void:
@@ -167,6 +174,7 @@ func _on_mission_completed(summary: String) -> void:
 	if reward > 0:
 		Progression.add_experience(reward)
 	hud.set_feedback("MISSION COMPLETE • +%d XP" % reward)
+	AudioManager.play_effect("success")
 	AchievementManager.record_mission_completed()
 	_save_progress()
 	_show_mission_report(summary, reward)
