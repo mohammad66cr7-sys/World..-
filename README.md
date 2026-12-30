@@ -11,6 +11,8 @@ An offline, story-driven 3D action adventure for Android, built with Godot 4.
 - Optional per-mission time challenges with difficulty-scaled countdowns, non-failing time expiry and difficulty-based one-time bonus XP
 - Three saved difficulty presets: Easy, Normal and Hard, affecting movement handling, challenge time limits and mission XP rewards
 - Mission-end report with elapsed time, difficulty, mission XP, hidden discoveries, optional activities, time-challenge status and a final performance rank
+- Persistent achievement system with seven campaign milestones, including all missions, 15 hidden collectibles, 10 optional activities, timed challenge completion and S rank
+- Main-menu achievements board showing unlocked and locked milestones with descriptions
 - Persistent operator XP, levels and upgrade points
 - Mobility, shield capacity and training pulse-range upgrades
 - Training drone encounter with abstract pulse interaction
