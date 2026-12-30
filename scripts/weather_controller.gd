@@ -94,7 +94,7 @@ func _set_phase_for_mission() -> void:
 func _create_rain() -> void:
 	rain = CPUParticles3D.new()
 	rain.name = "RainParticles"
-	rain.amount = 240
+	rain.amount = 120
 	rain.lifetime = 1.35
 	rain.emitting = false
 	rain.local_coords = false
