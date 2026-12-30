@@ -59,8 +59,13 @@ namespace IronShadow
         {
             if (PlayerPrefs.HasKey(SaveKey))
                 Data = JsonUtility.FromJson<CampaignSaveData>(PlayerPrefs.GetString(SaveKey)) ?? new CampaignSaveData();
-            if (Data.completedMissions == null || Data.completedMissions.Length != MissionCatalog.All.Length)
-                Array.Resize(ref Data.completedMissions, MissionCatalog.All.Length);
+            if (Data.completedMissions == null) Data.completedMissions = new bool[MissionCatalog.All.Length];
+            else if (Data.completedMissions.Length != MissionCatalog.All.Length)
+            {
+                bool[] migrated = Data.completedMissions;
+                Array.Resize(ref migrated, MissionCatalog.All.Length);
+                Data.completedMissions = migrated;
+            }
             Data.selectedMission = Mathf.Clamp(Data.selectedMission, 0, MissionCatalog.All.Length - 1);
         }
     }
