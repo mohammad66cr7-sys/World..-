@@ -16,23 +16,27 @@ func _ready() -> void:
 	hud.connect("training_pulse_requested", Callable(player, "use_training_pulse"))
 	player.shield_changed.connect(hud.set_shield)
 	player.pulse_feedback.connect(hud.set_feedback)
+	Progression.progression_changed.connect(_refresh_progression_hud)
+	for drone in get_tree().get_nodes_in_group("training_drones"):
+		if drone.has_signal("drone_disabled"):
+			drone.drone_disabled.connect(_on_drone_disabled)
 
 	if GameProgress.has_progress:
 		player.global_position = GameProgress.checkpoint_position
 		player.rotation = GameProgress.checkpoint_rotation
 		GameSettings.selected_character = GameProgress.selected_character
 		GameSettings.difficulty = GameProgress.difficulty
-
-	player.apply_character(GameSettings.selected_character)
 	player.apply_difficulty(GameSettings.difficulty)
+	player.apply_upgrades()
+	player.apply_character(GameSettings.selected_character)
 	hud.set_selected_profile(GameSettings.selected_character)
 	hud.set_shield(player.shield)
+	_refresh_progression_hud()
 
 	if GameProgress.has_progress:
 		mission_director.restore_completed(GameProgress.objective_completed)
 	else:
 		_save_progress()
-
 	var sun := get_node_or_null("DirectionalLight3D") as DirectionalLight3D
 	if sun:
 		sun.shadow_enabled = GameSettings.graphics_quality == "high"
@@ -42,6 +46,14 @@ func _process(delta: float) -> void:
 	if autosave_elapsed >= AUTOSAVE_INTERVAL and not get_tree().paused:
 		autosave_elapsed = 0.0
 		_save_progress()
+
+func _on_drone_disabled() -> void:
+	Progression.add_experience(40)
+	hud.set_feedback("+40 XP • TRAINING DRONE DISABLED")
+
+func _refresh_progression_hud() -> void:
+	if hud.has_method("set_progression"):
+		hud.set_progression(Progression.level, Progression.experience, Progression.xp_to_next_level(), Progression.upgrade_points)
 
 func _on_extraction_zone_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
