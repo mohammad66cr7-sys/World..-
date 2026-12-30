@@ -24,7 +24,7 @@ namespace IronShadow
             new MissionDefinition { id="drone_sweep", title="Signal Sweep", briefing="Tag the three training beacons, then reach the destination.", rewardXp=150, objective=MissionObjectiveType.DisableTrainingDrones, requiredInteractions=3 },
             new MissionDefinition { id="evac_route", title="Evacuation Route", briefing="Cross Greybridge and reach the community evacuation marker.", rewardXp=200, objective=MissionObjectiveType.ReachMarker },
             new MissionDefinition { id="power_grid", title="Power Grid", briefing="Inspect three civic control stations, then return to the destination.", rewardXp=250, objective=MissionObjectiveType.InspectControlPanels, requiredInteractions=3 },
-            new MissionDefinition { id="safe_passage", title="Safe Passage", briefing="Guide the community group to the designated meeting point.", rewardXp=300, objective=MissionObjectiveType.GuideCommunity }
+            new MissionDefinition { id="safe_passage", title="Safe Passage", briefing="Speak with three residents and guide the community group to the designated meeting point.", rewardXp=300, objective=MissionObjectiveType.GuideCommunity, requiredInteractions=3 }
         };
 
         public static MissionDefinition Get(int index) => All[Mathf.Clamp(index, 0, All.Length - 1)];
