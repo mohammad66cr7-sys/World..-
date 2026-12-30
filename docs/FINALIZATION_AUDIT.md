@@ -101,3 +101,11 @@ Source inventory and dependency review completed. The project is not yet release
 - Reduced interior ceiling OmniLights from two per building to one centered light in `scripts/city_block.gd`. These lights already had shadows disabled; the change reduces dynamic-light count and related rendering work.
 - Re-fetched both files and verified the new scan interval and single-light loop.
 - Static source verification only. Rendering quality, interaction feel, and frame-time impact require Godot profiling on target devices. No APK was built.
+
+
+## Stage 4 — batched environment updates (2026-12-30)
+
+- In `scripts/weather_controller.gd`, environment, fog, ambient-light and day/night updates are now applied on a 0.1-second accumulator (10 Hz) rather than every rendered frame.
+- The accumulated elapsed time is used for weather phase timing, day-cycle timing and transition interpolation so elapsed time is not discarded between updates.
+- Re-fetched the file and verified the accumulator, 10 Hz interval, early-return gate and accumulated-delta usage.
+- This is a source-level optimization only; Godot runtime profiling is still required to measure actual CPU/GPU benefit and check visual smoothness on Android. No APK was built.
