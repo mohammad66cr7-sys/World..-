@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/mobile_controls.gd" id="2_mobile"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -31,3 +32,13 @@ theme_override_font_sizes/font_size = 20
 [node name="ObjectiveText" type="Label" parent="Panel/Margin/VBox"]
 text = "Move through the test area and reach the marked zone."
 autowrap_mode = 2
+
+[node name="MobileControls" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_mobile")
+groups = ["mobile_controls"]
