@@ -243,6 +243,7 @@ func _add_box_visual_on(parent: Node3D, node_name: String, local_position: Vecto
 	mesh.size = box_size
 	visual.mesh = mesh
 	visual.material_override = material
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visual.position = local_position
 	parent.add_child(visual)
 
@@ -425,6 +426,7 @@ func _add_box_visual(node_name: String, world_position: Vector3, box_size: Vecto
 	mesh.size = box_size
 	instance.mesh = mesh
 	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.position = world_position
 	add_child(instance)
 	return instance
