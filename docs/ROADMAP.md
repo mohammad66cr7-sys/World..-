@@ -9,23 +9,22 @@
 - [ ] Godot editor/runtime validation
 
 ## Milestone 2 — Vertical slice
-- [x] Procedural compact city block
-- [x] Procedural character placeholder and motion animation foundation
+- [x] Procedural compact city block and character placeholder
 - [x] Three selectable character profiles
 - [x] Main menu, settings and pause menu
 - [x] Local campaign save and checkpoint position
 - [x] Training drone encounter and abstract pulse interaction
-- [x] Player shield meter and checkpoint recovery
-- [x] Persistent XP and level progression
-- [x] Upgrade points and upgrade menu
-- [x] Mobility, shield capacity and pulse-range upgrades
-- [ ] Godot editor/runtime validation of encounter, progression and mobile UI
-- [ ] Replace prototype geometry with original detailed art assets
-- [ ] Imported rigged character and polished animation state machine
+- [x] Player shield, XP, levels and operator upgrades
+- [x] Campaign mission board with three mission entries
+- [x] Mission unlocks, completion status and XP rewards
+- [x] Mission objective and extraction flow
+- [ ] Godot editor/runtime validation of mission flow and mobile UI
+- [ ] Unique environments and story content for each mission
+- [ ] Replace prototype geometry with detailed art assets
 
 ## Milestone 3 — Campaign systems
 - [ ] Character-specific models, equipment, voices, and abilities
-- [ ] Mission progression and branching dialogue
+- [ ] Branching dialogue and story cinematics
 - [ ] Expanded NPC behaviors and encounter variety
 - [ ] Cosmetic unlocks and expanded save slots
 
