@@ -214,8 +214,8 @@ func _show_mission_report(summary: String, mission_reward: int) -> void:
 	var elapsed := int(mission_director.mission_elapsed)
 	var minutes := int(elapsed / 60)
 	var seconds := elapsed % 60
-	var collectibles_found := collectible_manager.completed_ids.size()
-	var activities_done := side_activity_manager.completed_ids.size()
+	var collectibles_found: int = collectible_manager.completed_ids.size()
+	var activities_done: int = side_activity_manager.completed_ids.size()
 	var challenge_text := "COMPLETED" if mission_director.challenge_resolved and elapsed <= mission_director._get_time_limit() else "NOT COMPLETED"
 	var earned_total := mission_reward + (GameSettings.get_time_challenge_bonus() if challenge_text == "COMPLETED" else 0)
 	var rating := "S" if collectibles_found >= 3 and activities_done >= 2 and challenge_text == "COMPLETED" else ("A" if challenge_text == "COMPLETED" or collectibles_found + activities_done >= 3 else "B")
