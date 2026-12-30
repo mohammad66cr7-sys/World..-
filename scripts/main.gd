@@ -23,6 +23,8 @@ const AUTOSAVE_INTERVAL := 12.0
 func _ready() -> void:
 	mission_director.objective_changed.connect(hud.set_objective)
 	mission_director.mission_completed.connect(_on_mission_completed)
+	mission_director.challenge_status_changed.connect(hud.set_challenge_status)
+	mission_director.challenge_completed.connect(_on_challenge_completed)
 	extraction_zone.body_entered.connect(_on_extraction_zone_body_entered)
 	npc_manager.dialogue_shown.connect(hud.show_npc_dialogue)
 	npc_manager.dialogue_shown.connect(companion_manager.on_dialogue_shown)
@@ -147,6 +149,13 @@ func _on_extraction_zone_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		mission_director.complete_at_extraction()
 		_save_progress()
+
+func _on_challenge_completed(success: bool, reward: int) -> void:
+	if success and reward > 0:
+		Progression.add_experience(reward)
+		hud.set_feedback("TIME CHALLENGE COMPLETE • BONUS +%d XP" % reward)
+	else:
+		hud.set_feedback("MISSION COMPLETE • TIME CHALLENGE FINISHED")
 
 func _on_mission_completed(summary: String) -> void:
 	var reward := Campaign.complete_mission(Campaign.selected_mission)
