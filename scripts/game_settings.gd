@@ -16,16 +16,21 @@ func save_settings() -> void:
 	config.set_value("game", "difficulty", difficulty)
 	config.set_value("game", "graphics_quality", graphics_quality)
 	config.set_value("game", "master_volume", master_volume)
-	config.save(SAVE_PATH)
+	var save_result := config.save(SAVE_PATH)
+	if save_result != OK:
+		push_error("Could not save game settings: " + error_string(save_result))
 
 func load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return
-	selected_character = str(config.get_value("game", "selected_character", "vanguard"))
-	difficulty = str(config.get_value("game", "difficulty", "normal"))
-	graphics_quality = str(config.get_value("game", "graphics_quality", "medium"))
-	master_volume = float(config.get_value("game", "master_volume", 0.8))
+	var stored_character := str(config.get_value("game", "selected_character", "vanguard"))
+	selected_character = stored_character if stored_character in ["vanguard", "recon", "support"] else "vanguard"
+	var stored_difficulty := str(config.get_value("game", "difficulty", "normal"))
+	difficulty = stored_difficulty if stored_difficulty in ["easy", "normal", "hard"] else "normal"
+	var stored_quality := str(config.get_value("game", "graphics_quality", "medium"))
+	graphics_quality = stored_quality if stored_quality in ["low", "medium", "high"] else "medium"
+	master_volume = clampf(float(config.get_value("game", "master_volume", 0.8)), 0.0, 1.0)
 
 func get_mission_time_multiplier() -> float:
 	match difficulty:
