@@ -35,7 +35,7 @@ checks = {
     'vehicle joystick connection': 'mobile_controls.movement_changed.connect(_on_mobile_movement)' in vehicle,
     'three vehicle configurations': all(x in vehicle for x in ['FIELD TRANSPORT', 'RECON RUNNER', 'TECH RESPONSE']),
     'companion movement animation': all(x in companions for x in ['_animate_companion', 'walk_amount', 'run_amount']),
-    'mission progress snapshot': 'get_progress_snapshot' in progress and 'mission_state' in progress,
+    'mission progress snapshot': 'mission_state: Dictionary = {}' in progress and 'config.set_value("progress", "mission_state", GameProgress.mission_state.duplicate(true))' in (ROOT / 'scripts/save_slot_manager.gd').read_text(encoding='utf-8'),
     'manual and auto save slots': 'MANUAL_SLOT_COUNT := 3' in slots and 'AUTO_SLOT_ID := 4' in slots,
     'mission state in save slots': 'mission_state' in slots,
     'autosave interval': 'AUTOSAVE_INTERVAL := 12.0' in main,
