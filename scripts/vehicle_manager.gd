@@ -10,6 +10,10 @@ var vehicle_camera: Camera3D
 var driving := false
 var nearby := false
 var speed := 0.0
+var prompt_state := ""
+var saved_player_layer := 1
+var saved_player_mask := 1
+
 const MAX_SPEED := 10.0
 const REVERSE_SPEED := 4.0
 const ACCELERATION := 7.0
@@ -17,14 +21,15 @@ const TURN_SPEED := 1.65
 
 func _ready() -> void:
 	_create_vehicle()
-	prompt_changed.emit("ENTER VEHICLE  [G]", false)
+	_update_prompt("ENTER VEHICLE  [G]", false)
 
 func _process(_delta: float) -> void:
 	if driving:
-		prompt_changed.emit("EXIT VEHICLE  [G]", true)
 		return
-	nearby = player.global_position.distance_to(vehicle.global_position) <= 4.0
-	prompt_changed.emit("ENTER VEHICLE  [G]", nearby)
+	var is_nearby := player.global_position.distance_to(vehicle.global_position) <= 4.0
+	if is_nearby != nearby:
+		nearby = is_nearby
+		_update_prompt("ENTER VEHICLE  [G]", nearby)
 
 func _physics_process(delta: float) -> void:
 	if not driving:
@@ -44,6 +49,13 @@ func _physics_process(delta: float) -> void:
 	vehicle.velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
 	vehicle.move_and_slide()
 
+func _update_prompt(message: String, available: bool) -> void:
+	var state := message + "|" + str(available)
+	if state == prompt_state:
+		return
+	prompt_state = state
+	prompt_changed.emit(message, available)
+
 func toggle_vehicle() -> void:
 	if driving:
 		_exit_vehicle()
@@ -57,21 +69,30 @@ func _unhandled_input(event: InputEvent) -> void:
 func _enter_vehicle() -> void:
 	driving = true
 	speed = 0.0
+	saved_player_layer = player.collision_layer
+	saved_player_mask = player.collision_mask
+	player.collision_layer = 0
+	player.collision_mask = 0
 	player.visible = false
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
 	player.get_node("CameraPivot/SpringArm3D/Camera3D").current = false
 	vehicle_camera.current = true
+	_update_prompt("EXIT VEHICLE  [G]", true)
 	feedback.emit("VEHICLE READY • W/A/S/D TO DRIVE")
 
 func _exit_vehicle() -> void:
 	driving = false
 	speed = 0.0
 	player.global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.0 + Vector3.UP * 0.2
+	player.collision_layer = saved_player_layer
+	player.collision_mask = saved_player_mask
 	player.visible = true
 	player.set_physics_process(true)
 	vehicle_camera.current = false
 	player.get_node("CameraPivot/SpringArm3D/Camera3D").current = true
+	nearby = true
+	_update_prompt("ENTER VEHICLE  [G]", true)
 	feedback.emit("ON FOOT")
 
 func _create_vehicle() -> void:
@@ -81,18 +102,44 @@ func _create_vehicle() -> void:
 	vehicle.collision_layer = 1
 	vehicle.collision_mask = 1
 	add_child(vehicle)
-	vehicle.add_child(_box("VehicleBody", Vector3(0.0, 0.65, 0.0), Vector3(2.0, 1.1, 3.6), Color(0.16, 0.25, 0.29)))
-	vehicle.add_child(_box("VehicleCabin", Vector3(0.0, 1.48, -0.22), Vector3(1.75, 0.85, 1.75), Color(0.23, 0.34, 0.38)))
-	vehicle.add_child(_box("FrontGlass", Vector3(0.0, 1.52, -1.12), Vector3(1.48, 0.55, 0.04), Color(0.12, 0.22, 0.28)))
+
+	var body_mat := _material(Color(0.12, 0.20, 0.25), 0.58, 0.34)
+	var armor_mat := _material(Color(0.24, 0.34, 0.39), 0.42, 0.4)
+	var glass_mat := _material(Color(0.055, 0.19, 0.25), 0.32, 0.18)
+	var rubber_mat := _material(Color(0.018, 0.024, 0.03), 0.0, 0.94)
+	var metal_mat := _material(Color(0.48, 0.57, 0.61), 0.82, 0.28)
+	var lamp_mat := _material(Color(0.45, 0.85, 1.0), 0.1, 0.24, Color(0.22, 0.72, 1.0), 2.0)
+	var rear_lamp_mat := _material(Color(1.0, 0.22, 0.12), 0.0, 0.3, Color(1.0, 0.08, 0.035), 1.5)
+
+	vehicle.add_child(_box("LowerChassis", Vector3(0.0, 0.45, 0.0), Vector3(1.92, 0.42, 3.45), rubber_mat))
+	vehicle.add_child(_box("ArmoredBody", Vector3(0.0, 0.72, 0.0), Vector3(2.0, 0.82, 3.65), body_mat))
+	vehicle.add_child(_box("FrontBonnet", Vector3(0.0, 1.20, -1.22), Vector3(1.88, 0.18, 1.10), armor_mat))
+	vehicle.add_child(_box("CabinRoof", Vector3(0.0, 1.78, 0.05), Vector3(1.78, 0.16, 1.88), armor_mat))
+	vehicle.add_child(_box("FrontWindshield", Vector3(0.0, 1.49, -0.88), Vector3(1.55, 0.52, 0.055), glass_mat))
+	vehicle.add_child(_box("RearWindow", Vector3(0.0, 1.49, 0.98), Vector3(1.48, 0.48, 0.055), glass_mat))
 	for side in [-1.0, 1.0]:
-		for axle in [-1.15, 1.15]:
-			vehicle.add_child(_box("Wheel", Vector3(side * 1.02, 0.42, axle), Vector3(0.28, 0.72, 0.72), Color(0.035, 0.04, 0.045)))
+		vehicle.add_child(_box("SideWindow", Vector3(side * 0.91, 1.48, 0.05), Vector3(0.045, 0.48, 1.55), glass_mat))
+		vehicle.add_child(_box("DoorArmor", Vector3(side * 1.015, 0.82, 0.05), Vector3(0.07, 0.48, 1.25), armor_mat))
+		vehicle.add_child(_box("SideStep", Vector3(side * 1.08, 0.43, 0.0), Vector3(0.18, 0.12, 1.75), metal_mat))
+		for axle in [-1.18, 1.18]:
+			_add_wheel(side, axle, rubber_mat, metal_mat)
+	vehicle.add_child(_box("FrontBumper", Vector3(0.0, 0.52, -1.91), Vector3(2.08, 0.22, 0.18), metal_mat))
+	vehicle.add_child(_box("RearBumper", Vector3(0.0, 0.52, 1.91), Vector3(2.08, 0.22, 0.18), metal_mat))
+	for side in [-1.0, 1.0]:
+		vehicle.add_child(_box("Headlamp", Vector3(side * 0.68, 1.03, -1.86), Vector3(0.42, 0.18, 0.06), lamp_mat))
+		vehicle.add_child(_box("TailLamp", Vector3(side * 0.72, 0.96, 1.86), Vector3(0.30, 0.20, 0.06), rear_lamp_mat))
+		vehicle.add_child(_box("RoofRail", Vector3(side * 0.73, 1.91, 0.05), Vector3(0.07, 0.08, 1.95), metal_mat))
+	vehicle.add_child(_box("RoofEquipmentCase", Vector3(0.0, 1.94, 0.12), Vector3(0.82, 0.12, 0.72), body_mat))
+	vehicle.add_child(_box("FrontGrille", Vector3(0.0, 0.92, -1.86), Vector3(0.72, 0.22, 0.055), rubber_mat))
+	vehicle.add_child(_box("FrontAccent", Vector3(0.0, 1.33, -1.80), Vector3(0.75, 0.045, 0.06), lamp_mat))
+
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(2.0, 1.7, 3.6)
 	collision.shape = shape
 	collision.position.y = 0.85
 	vehicle.add_child(collision)
+
 	var pivot := Node3D.new()
 	pivot.position = Vector3(0.0, 2.25, 4.7)
 	vehicle.add_child(pivot)
@@ -102,15 +149,48 @@ func _create_vehicle() -> void:
 	vehicle_camera.rotation.x = deg_to_rad(-12.0)
 	pivot.add_child(vehicle_camera)
 
-func _box(node_name: String, box_position: Vector3, box_size: Vector3, color: Color) -> MeshInstance3D:
+func _add_wheel(side: float, axle: float, rubber: Material, hub: Material) -> void:
+	var wheel := MeshInstance3D.new()
+	wheel.name = "AllTerrainWheel"
+	var wheel_mesh := CylinderMesh.new()
+	wheel_mesh.top_radius = 0.39
+	wheel_mesh.bottom_radius = 0.39
+	wheel_mesh.height = 0.30
+	wheel.mesh = wheel_mesh
+	wheel.material_override = rubber
+	wheel.position = Vector3(side * 1.02, 0.48, axle)
+	wheel.rotation.z = PI * 0.5
+	vehicle.add_child(wheel)
+
+	var hub_node := MeshInstance3D.new()
+	hub_node.name = "MetalWheelHub"
+	var hub_mesh := CylinderMesh.new()
+	hub_mesh.top_radius = 0.17
+	hub_mesh.bottom_radius = 0.17
+	hub_mesh.height = 0.32
+	hub_node.mesh = hub_mesh
+	hub_node.material_override = hub
+	hub_node.position = wheel.position
+	hub_node.rotation.z = PI * 0.5
+	vehicle.add_child(hub_node)
+
+func _material(color: Color, metallic: float, roughness: float, emission_color: Color = Color.BLACK, emission_energy: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = metallic
+	material.roughness = roughness
+	if emission_energy > 0.0:
+		material.emission_enabled = true
+		material.emission = emission_color
+		material.emission_energy_multiplier = emission_energy
+	return material
+
+func _box(node_name: String, box_position: Vector3, box_size: Vector3, material: Material) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
 	var mesh := BoxMesh.new()
 	mesh.size = box_size
 	instance.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.82
 	instance.material_override = material
 	instance.position = box_position
 	return instance
