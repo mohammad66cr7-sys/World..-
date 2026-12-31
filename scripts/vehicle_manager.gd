@@ -13,16 +13,24 @@ var speed := 0.0
 var prompt_state := ""
 var saved_player_layer := 1
 var saved_player_mask := 1
+var mobile_controls: Control
+var mobile_input := Vector2.ZERO
+var smoothed_steering := 0.0
+var vehicle_style := 0
+const VEHICLE_STYLES := ["FIELD TRANSPORT", "RECON RUNNER", "TECH RESPONSE"]
 
 const MAX_SPEED := 10.0
 const REVERSE_SPEED := 4.0
-const ACCELERATION := 5.5
-const COAST_DECELERATION := 3.8
-const TURN_SPEED := 1.35
-const INPUT_DEADZONE := 0.06
+const ACCELERATION := 4.8
+const COAST_DECELERATION := 5.2
+const TURN_SPEED := 1.05
+const INPUT_DEADZONE := 0.10
 
 func _ready() -> void:
 	_create_vehicle()
+	mobile_controls = get_tree().get_first_node_in_group("mobile_controls") as Control
+	if is_instance_valid(mobile_controls) and mobile_controls.has_signal("movement_changed"):
+		mobile_controls.movement_changed.connect(_on_mobile_movement)
 	_update_prompt("ENTER VEHICLE  [G]", false)
 
 func _process(_delta: float) -> void:
@@ -38,17 +46,21 @@ func _physics_process(delta: float) -> void:
 		return
 	var throttle := Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
 	var steering := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
+	if mobile_input.length() > 0.10:
+		throttle = -mobile_input.y
+		steering = mobile_input.x
 	if absf(throttle) < INPUT_DEADZONE:
 		throttle = 0.0
 	if absf(steering) < INPUT_DEADZONE:
 		steering = 0.0
+	smoothed_steering = move_toward(smoothed_steering, steering, delta * 3.8)
 	if throttle != 0.0:
 		var limit := REVERSE_SPEED if throttle > 0.0 else MAX_SPEED
 		speed = move_toward(speed, throttle * limit, ACCELERATION * delta)
 	else:
 		speed = move_toward(speed, 0.0, COAST_DECELERATION * delta)
-	if absf(speed) > 0.2 and steering != 0.0:
-		vehicle.rotate_y(steering * TURN_SPEED * delta * clampf(absf(speed) / MAX_SPEED, 0.25, 1.0) * signf(speed))
+	if absf(speed) > 0.25 and absf(smoothed_steering) > 0.01:
+		vehicle.rotate_y(smoothed_steering * TURN_SPEED * delta * clampf(absf(speed) / MAX_SPEED, 0.18, 1.0) * signf(speed))
 	var forward := -vehicle.global_transform.basis.z
 	vehicle.velocity.x = forward.x * speed
 	vehicle.velocity.z = forward.z * speed
@@ -57,6 +69,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		vehicle.velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
 	vehicle.move_and_slide()
+	if vehicle.get_slide_collision_count() > 0:
+		speed *= 0.94
+	for wheel in vehicle.get_children():
+		if wheel.is_in_group("vehicle_wheels"):
+			wheel.rotate_object_local(Vector3.RIGHT, speed * delta / 0.39)
 
 func _update_prompt(message: String, available: bool) -> void:
 	var state := message + "|" + str(available)
@@ -72,8 +89,11 @@ func toggle_vehicle() -> void:
 		_enter_vehicle()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G:
-		toggle_vehicle()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_G:
+			toggle_vehicle()
+		elif event.keycode == KEY_V and not driving:
+			_cycle_vehicle_style()
 
 func _enter_vehicle() -> void:
 	driving = true
@@ -88,7 +108,7 @@ func _enter_vehicle() -> void:
 	player.get_node("CameraPivot/SpringArm3D/Camera3D").current = false
 	vehicle_camera.current = true
 	_update_prompt("EXIT VEHICLE  [G]", true)
-	feedback.emit("VEHICLE READY • W/A/S/D TO DRIVE")
+	feedback.emit("VEHICLE READY • W/A/S/D OR MOBILE JOYSTICK • V: STYLE")
 
 func _exit_vehicle() -> void:
 	driving = false
@@ -145,6 +165,9 @@ func _create_vehicle() -> void:
 	vehicle.add_child(_box("RoofEquipmentCase", Vector3(0.0, 1.94, 0.12), Vector3(0.82, 0.12, 0.72), body_mat))
 	vehicle.add_child(_box("FrontGrille", Vector3(0.0, 0.92, -1.86), Vector3(0.72, 0.22, 0.055), rubber_mat))
 	vehicle.add_child(_box("FrontAccent", Vector3(0.0, 1.33, -1.80), Vector3(0.75, 0.045, 0.06), lamp_mat))
+	vehicle.add_child(_box("LeftEnergyStrip", Vector3(-1.025, 0.62, 0.0), Vector3(0.035, 0.07, 1.55), lamp_mat))
+	vehicle.add_child(_box("RightEnergyStrip", Vector3(1.025, 0.62, 0.0), Vector3(0.035, 0.07, 1.55), lamp_mat))
+	vehicle.add_child(_box("RoofBeacon", Vector3(0.0, 2.04, -0.10), Vector3(0.42, 0.08, 0.18), lamp_mat))
 
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -175,6 +198,7 @@ func _add_wheel(side: float, axle: float, rubber: Material, hub: Material) -> vo
 	wheel.material_override = rubber
 	wheel.position = Vector3(side * 1.02, 0.48, axle)
 	wheel.rotation.z = PI * 0.5
+	wheel.add_to_group("vehicle_wheels")
 	vehicle.add_child(wheel)
 
 	var hub_node := MeshInstance3D.new()
@@ -188,6 +212,24 @@ func _add_wheel(side: float, axle: float, rubber: Material, hub: Material) -> vo
 	hub_node.position = wheel.position
 	hub_node.rotation.z = PI * 0.5
 	vehicle.add_child(hub_node)
+
+func _on_mobile_movement(value: Vector2) -> void:
+	mobile_input = value
+
+func _cycle_vehicle_style() -> void:
+	vehicle_style = (vehicle_style + 1) % VEHICLE_STYLES.size()
+	var body := vehicle.get_node_or_null("ArmoredBody") as MeshInstance3D
+	var bonnet := vehicle.get_node_or_null("FrontBonnet") as MeshInstance3D
+	var roof := vehicle.get_node_or_null("CabinRoof") as MeshInstance3D
+	var body_colors := [Color(0.12, 0.20, 0.25), Color(0.16, 0.24, 0.19), Color(0.18, 0.16, 0.27)]
+	var armor_colors := [Color(0.24, 0.34, 0.39), Color(0.34, 0.39, 0.27), Color(0.35, 0.27, 0.48)]
+	if is_instance_valid(body):
+		body.material_override = _material(body_colors[vehicle_style], 0.58, 0.34)
+	if is_instance_valid(bonnet):
+		bonnet.material_override = _material(armor_colors[vehicle_style], 0.42, 0.4)
+	if is_instance_valid(roof):
+		roof.material_override = _material(armor_colors[vehicle_style], 0.42, 0.4)
+	feedback.emit("VEHICLE CONFIG • " + VEHICLE_STYLES[vehicle_style])
 
 func _material(color: Color, metallic: float, roughness: float, emission_color: Color = Color.BLACK, emission_energy: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
