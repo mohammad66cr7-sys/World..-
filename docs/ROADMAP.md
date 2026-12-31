@@ -36,7 +36,9 @@
 - [x] Reorganize settings into responsive scrollable cards for difficulty, graphics quality and master volume, with explanatory text and live volume feedback
 - [x] Redesign operator selection as scrollable KAI, NOVA and ROOK profile cards with descriptions and selected-state feedback
 - [x] Refresh in-game pause menu with responsive scrolling, mission/operator context, quick settings and save-before-exit guidance
-- [ ] Replace prototype geometry with detailed art assets
+- [ ] Replace remaining prototype geometry with detailed art assets
+- [x] Upgrade the procedural utility vehicle with layered bodywork, glass, all-terrain wheels, lighting and roof equipment
+- [x] Add operator field-tech details, illuminated status panel, wrist scanners and boots
 
 ## Milestone 3 — Campaign systems
 - [x] Improved procedural player idle, walk/run, and airborne movement animation
