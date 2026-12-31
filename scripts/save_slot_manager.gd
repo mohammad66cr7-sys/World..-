@@ -64,7 +64,31 @@ func save_slot(slot_id: int) -> bool:
 	for key in CONFIG_PATHS:
 		var path: String = CONFIG_PATHS[key]
 		config.set_value("files", key, FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else "")
-	return config.save(_slot_path(slot_id)) == OK
+	var target_path := _slot_path(slot_id)
+	var temp_path := target_path + ".tmp"
+	var backup_path := target_path + ".bak"
+	var save_result := config.save(temp_path)
+	if save_result != OK:
+		push_error("Could not write save slot %d: %s" % [slot_id, error_string(save_result)])
+		return false
+	var target_absolute := ProjectSettings.globalize_path(target_path)
+	var temp_absolute := ProjectSettings.globalize_path(temp_path)
+	var backup_absolute := ProjectSettings.globalize_path(backup_path)
+	if FileAccess.file_exists(backup_path):
+		DirAccess.remove_absolute(backup_absolute)
+	var had_previous := FileAccess.file_exists(target_path)
+	if had_previous and DirAccess.rename_absolute(target_absolute, backup_absolute) != OK:
+		DirAccess.remove_absolute(temp_absolute)
+		push_error("Could not protect previous save slot %d" % slot_id)
+		return false
+	if DirAccess.rename_absolute(temp_absolute, target_absolute) != OK:
+		if had_previous:
+			DirAccess.rename_absolute(backup_absolute, target_absolute)
+		push_error("Could not commit save slot %d" % slot_id)
+		return false
+	if had_previous and FileAccess.file_exists(backup_path):
+		DirAccess.remove_absolute(backup_absolute)
+	return true
 
 func load_slot(slot_id: int) -> bool:
 	var config := ConfigFile.new()
