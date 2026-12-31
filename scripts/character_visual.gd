@@ -79,6 +79,8 @@ func _build_model() -> void:
 	_box("ChestStatusPanel", Vector3(0, 1.31, -0.225), Vector3(0.24, 0.16, 0.045), display_glow)
 	_box("LeftForearmScanner", Vector3(-shoulder_width * 0.5 - 0.01, 1.18, -0.075), Vector3(0.18, 0.20, 0.22), helmet_mat)
 	_box("RightForearmScanner", Vector3(shoulder_width * 0.5 + 0.01, 1.18, -0.075), Vector3(0.18, 0.20, 0.22), helmet_mat)
+	_box("ScannerReadoutLeft", Vector3(-shoulder_width * 0.5 - 0.01, 1.18, -0.195), Vector3(0.12, 0.08, 0.025), display_glow)
+	_box("ScannerReadoutRight", Vector3(shoulder_width * 0.5 + 0.01, 1.18, -0.195), Vector3(0.12, 0.08, 0.025), display_glow)
 	_box("LeftBoot", Vector3(-0.16, 0.12, -0.055), Vector3(0.30, 0.22, 0.40), helmet_mat)
 	_box("RightBoot", Vector3(0.16, 0.12, -0.055), Vector3(0.30, 0.22, 0.40), helmet_mat)
 	_box("BackSignalStrip", Vector3(0, 1.52, 0.34), Vector3(0.24, 0.055, 0.045), display_glow)
@@ -138,6 +140,7 @@ func set_motion(speed_ratio: float, is_airborne: bool, delta: float) -> void:
 	var stride := sin(time_passed * cycle_speed) * gait
 	var opposite_stride := sin(time_passed * cycle_speed + PI) * gait
 	var idle_breath := sin(time_passed * 1.8) * 0.012 * (1.0 - gait)
+	var idle_shift := sin(time_passed * 0.85) * 0.018 * (1.0 - gait)
 	var walk_bob := absf(sin(time_passed * cycle_speed * 2.0)) * 0.045 * gait
 	var airborne_bob := 0.025 * airborne_blend
 	left_leg.rotation.x = lerpf(left_leg.rotation.x, stride * 0.72 + 0.18 * airborne_blend, delta * 10.0)
@@ -146,7 +149,9 @@ func set_motion(speed_ratio: float, is_airborne: bool, delta: float) -> void:
 	right_arm.rotation.x = lerpf(right_arm.rotation.x, -opposite_stride * 0.62 - 0.72 * airborne_blend, delta * 9.0)
 	var body_lean := -0.10 * run_factor * gait
 	torso.rotation.x = lerpf(torso.rotation.x, body_lean - 0.08 * airborne_blend, delta * 6.0)
-	torso.rotation.z = lerpf(torso.rotation.z, sin(time_passed * cycle_speed) * 0.035 * gait, delta * 8.0)
+	torso.rotation.z = lerpf(torso.rotation.z, sin(time_passed * cycle_speed) * 0.035 * gait + idle_shift, delta * 8.0)
+	left_arm.rotation.z = lerpf(left_arm.rotation.z, -0.025 + idle_shift * 0.5, delta * 4.0)
+	right_arm.rotation.z = lerpf(right_arm.rotation.z, 0.025 - idle_shift * 0.5, delta * 4.0)
 	torso.position.y = lerpf(torso.position.y, 1.12 + idle_breath + walk_bob + airborne_bob, delta * 9.0)
 	head_mesh.rotation.x = lerpf(head_mesh.rotation.x, 0.035 * gait + 0.06 * airborne_blend, delta * 6.0)
 	helmet_mesh.rotation.x = head_mesh.rotation.x
