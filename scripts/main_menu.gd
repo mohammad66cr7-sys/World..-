@@ -42,13 +42,21 @@ func _build_interface() -> void:
 	background.color = Color(0.025, 0.035, 0.05, 1.0)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	var center := CenterContainer.new()
+	var center := ScrollContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	center.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	center.follow_focus = true
 	add_child(center)
+	var center_content := CenterContainer.new()
+	center_content.custom_minimum_size = Vector2(0.0, get_viewport_rect().size.y)
+	center_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	center.add_child(center_content)
 	var shell := PanelContainer.new()
 	menu_shell = shell
 	shell.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 32.0), 0)
-	center.add_child(shell)
+	center_content.add_child(shell)
 	menu_column = VBoxContainer.new()
 	menu_column.add_theme_constant_override("separation", 14)
 	shell.add_child(menu_column)
@@ -122,31 +130,31 @@ func _build_interface() -> void:
 
 	settings_panel = PanelContainer.new()
 	settings_panel.visible = false
-	center.add_child(settings_panel)
+	center_content.add_child(settings_panel)
 	_build_settings()
 	upgrades_panel = PanelContainer.new()
 	upgrades_panel.visible = false
-	center.add_child(upgrades_panel)
+	center_content.add_child(upgrades_panel)
 	_build_upgrades()
 	cosmetics_panel = PanelContainer.new()
 	cosmetics_panel.visible = false
-	center.add_child(cosmetics_panel)
+	center_content.add_child(cosmetics_panel)
 	_build_cosmetics()
 	missions_panel = PanelContainer.new()
 	missions_panel.visible = false
-	center.add_child(missions_panel)
+	center_content.add_child(missions_panel)
 	_build_missions()
 	story_panel = PanelContainer.new()
 	story_panel.visible = false
-	center.add_child(story_panel)
+	center_content.add_child(story_panel)
 	_build_story_panel()
 	achievements_panel = PanelContainer.new()
 	achievements_panel.visible = false
-	center.add_child(achievements_panel)
+	center_content.add_child(achievements_panel)
 	_build_achievements()
 	save_slots_panel = PanelContainer.new()
 	save_slots_panel.visible = false
-	center.add_child(save_slots_panel)
+	center_content.add_child(save_slots_panel)
 	_build_save_slots()
 	_apply_menu_theme()
 
