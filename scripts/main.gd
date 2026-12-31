@@ -93,7 +93,6 @@ func _process(delta: float) -> void:
 	if autosave_elapsed >= AUTOSAVE_INTERVAL and not get_tree().paused:
 		autosave_elapsed = 0.0
 		_save_progress()
-		SaveSlots.save_slot(SaveSlots.AUTO_SLOT_ID)
 
 func _update_radar() -> void:
 	var target := extraction_zone.global_position
