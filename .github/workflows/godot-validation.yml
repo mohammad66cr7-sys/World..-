@@ -42,6 +42,16 @@ jobs:
           test -f scenes/main.tscn
           godot --version
 
+      - name: Install audit runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v python3 >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y --no-install-recommends python3
+          fi
+          python3 --version
+
       - name: Run project structure and feature audit
         shell: bash
         run: |
