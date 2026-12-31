@@ -85,3 +85,10 @@
 - [ ] One final APK build after the full game is complete
 
 The 5–8 hour campaign and 300–600 MB target are goals, not verified outcomes.
+
+
+## Visual polish pass — 2026-12-31
+- [x] Added architectural roofline caps, facade ribs and illuminated district panels across mission buildings.
+- [x] Added low-cost, shadow-free street glow fixtures to improve night readability.
+- [x] Refined operator idle motion and added illuminated scanner readouts as fictional non-combat field equipment.
+- [ ] Verify the latest changes with the Godot headless validation workflow and device testing.
