@@ -59,7 +59,9 @@ func save_data() -> void:
 	config.set_value("campaign", "unlocked_count", unlocked_count)
 	config.set_value("campaign", "completed_ids", completed_ids)
 	config.set_value("campaign", "selected_mission", selected_mission)
-	config.save(SAVE_PATH)
+	var save_result := config.save(SAVE_PATH)
+	if save_result != OK:
+		push_error("Could not save campaign progress: " + error_string(save_result))
 
 func load_data() -> void:
 	var config := ConfigFile.new()
