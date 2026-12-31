@@ -18,6 +18,7 @@ var jump_center := Vector2.ZERO
 var camera_center := Vector2.ZERO
 
 func _ready() -> void:
+    add_to_group("mobile_controls")
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     visible = OS.has_feature("mobile")
     mouse_filter = Control.MOUSE_FILTER_STOP
