@@ -71,6 +71,18 @@ func _build_model() -> void:
 		_box("RightToolPouch", Vector3(0.20, 1.05, -0.18), Vector3(0.15, 0.22, 0.13), accent)
 		_box("SupportPatch", Vector3(0.16, 1.42, -0.19), Vector3(0.12, 0.12, 0.06), helmet_mat)
 
+	# Distinctive non-weapon field technology gives each operator a more finished silhouette.
+	var display_glow := _material(Color(0.10, 0.78, 0.92, 1.0), 0.28, 0.24)
+	display_glow.emission_enabled = true
+	display_glow.emission = Color(0.04, 0.55, 0.82, 1.0)
+	display_glow.emission_energy_multiplier = 1.35
+	_box("ChestStatusPanel", Vector3(0, 1.31, -0.225), Vector3(0.24, 0.16, 0.045), display_glow)
+	_box("LeftForearmScanner", Vector3(-shoulder_width * 0.5 - 0.01, 1.18, -0.075), Vector3(0.18, 0.20, 0.22), helmet_mat)
+	_box("RightForearmScanner", Vector3(shoulder_width * 0.5 + 0.01, 1.18, -0.075), Vector3(0.18, 0.20, 0.22), helmet_mat)
+	_box("LeftBoot", Vector3(-0.16, 0.12, -0.055), Vector3(0.30, 0.22, 0.40), helmet_mat)
+	_box("RightBoot", Vector3(0.16, 0.12, -0.055), Vector3(0.30, 0.22, 0.40), helmet_mat)
+	_box("BackSignalStrip", Vector3(0, 1.52, 0.34), Vector3(0.24, 0.055, 0.045), display_glow)
+
 func _material(color: Color, surface_metallic: float = 0.0, surface_roughness: float = 0.82) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
