@@ -31,9 +31,14 @@ func _notification(what: int) -> void:
         queue_redraw()
 
 func _update_layout() -> void:
-    joystick_center = Vector2(118.0, size.y - 126.0)
-    jump_center = Vector2(size.x - 104.0, size.y - 112.0)
-    camera_center = Vector2(size.x - 218.0, size.y - 112.0)
+    if size.x < 520.0:
+        joystick_center = Vector2(clampf(size.x * 0.24, 82.0, 100.0), size.y - 118.0)
+        camera_center = Vector2(size.x - 76.0, size.y - 218.0)
+        jump_center = Vector2(size.x - 76.0, size.y - 106.0)
+    else:
+        joystick_center = Vector2(118.0, size.y - 126.0)
+        jump_center = Vector2(size.x - 104.0, size.y - 112.0)
+        camera_center = Vector2(size.x - 218.0, size.y - 112.0)
 
 func _draw() -> void:
     if size == Vector2.ZERO:
