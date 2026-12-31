@@ -28,6 +28,7 @@ for mission_id in mission_ids:
     if f'mission_id = "{mission_id}"' not in scene: errors.append(f'Map scene mission_id mismatch: {scene_path}')
     if f'"{mission_id}":' not in city: errors.append(f'Map-specific city layout missing: {mission_id}')
 checks = {
+    'narrow-screen mobile control layout': 'size.x < 520.0' in mobile and 'camera_center = Vector2(size.x - 76.0, size.y - 218.0)' in mobile,
     'mobile group registration': 'add_to_group("mobile_controls")' in mobile,
     'player joystick connection': 'mobile_controls.movement_changed.connect(_on_mobile_movement)' in player,
     'player look connection': 'mobile_controls.look_changed.connect(_on_mobile_look)' in player,
