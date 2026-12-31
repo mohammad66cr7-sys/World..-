@@ -49,7 +49,9 @@ func save_progress(position: Vector3, rotation: Vector3, completed: bool, charac
 	config.set_value("progress", "difficulty", difficulty)
 	config.set_value("progress", "active_mission_id", active_mission_id)
 	config.set_value("progress", "mission_state", mission_state)
-	config.save(SAVE_PATH)
+	var save_result := config.save(SAVE_PATH)
+	if save_result != OK:
+		push_error("Could not save game progress: " + error_string(save_result))
 
 func clear_progress() -> void:
 	has_progress = false
