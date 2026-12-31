@@ -1,0 +1,63 @@
+name: Godot Project Validation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Import and smoke-test Godot project
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Godot import data
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-4.3-${{ runner.os }}-${{ hashFiles('project.godot', '**/*.gd', '**/*.tscn', '**/*.tres', '**/*.import') }}
+          restore-keys: |
+            godot-4.3-${{ runner.os }}-
+
+      - name: Verify project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f project.godot
+          test -f export_presets.cfg
+          test -f scenes/main_menu.tscn
+          test -f scenes/main.tscn
+          godot --version
+
+      - name: Import resources and parse project
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --import
+          godot --headless --editor --path . --quit
+
+      - name: Run headless startup smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 45s godot --headless --path . --quit-after 8
+
+      - name: Save import cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .godot
+          key: godot-4.3-${{ runner.os }}-${{ hashFiles('project.godot', '**/*.gd', '**/*.tscn', '**/*.tres', '**/*.import') }}
