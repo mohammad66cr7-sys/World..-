@@ -1,0 +1,50 @@
+name: Android APK Final Build
+
+on:
+  workflow_run:
+    workflows: ["Godot Project Validation"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  android:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout validated source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          lfs: true
+
+      - name: Verify Android export tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --version
+          mkdir -p build
+          test -f export_presets.cfg
+          godot --headless --editor --path . --quit
+
+      - name: Export Android debug-signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --export-debug "Android" build/operation-iron-shadow.apk
+          test -s build/operation-iron-shadow.apk
+          file build/operation-iron-shadow.apk
+          sha256sum build/operation-iron-shadow.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OPERATION-IRON-SHADOW-Android-APK
+          path: build/operation-iron-shadow.apk
+          if-no-files-found: error
+          retention-days: 30
