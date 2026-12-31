@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not driving:
 		return
-	var throttle := Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
+	var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
 	var steering := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
 	if mobile_input.length() > 0.10:
 		throttle = -mobile_input.y
@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 		steering = 0.0
 	smoothed_steering = move_toward(smoothed_steering, steering, delta * 3.8)
 	if throttle != 0.0:
-		var limit := REVERSE_SPEED if throttle > 0.0 else MAX_SPEED
+		var limit := REVERSE_SPEED if throttle < 0.0 else MAX_SPEED
 		speed = move_toward(speed, throttle * limit, ACCELERATION * delta)
 	else:
 		speed = move_toward(speed, 0.0, COAST_DECELERATION * delta)
@@ -99,6 +99,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _enter_vehicle() -> void:
 	driving = true
 	speed = 0.0
+	smoothed_steering = 0.0
 	saved_player_layer = player.collision_layer
 	saved_player_mask = player.collision_mask
 	player.collision_layer = 0
@@ -114,6 +115,8 @@ func _enter_vehicle() -> void:
 func _exit_vehicle() -> void:
 	driving = false
 	speed = 0.0
+	smoothed_steering = 0.0
+	mobile_input = Vector2.ZERO
 	player.global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.0 + Vector3.UP * 0.2
 	player.collision_layer = saved_player_layer
 	player.collision_mask = saved_player_mask
