@@ -28,6 +28,7 @@ const INPUT_DEADZONE := 0.10
 
 func _ready() -> void:
 	_create_vehicle()
+	await get_tree().process_frame
 	mobile_controls = get_tree().get_first_node_in_group("mobile_controls") as Control
 	if is_instance_valid(mobile_controls) and mobile_controls.has_signal("movement_changed"):
 		mobile_controls.movement_changed.connect(_on_mobile_movement)
@@ -168,6 +169,12 @@ func _create_vehicle() -> void:
 	vehicle.add_child(_box("LeftEnergyStrip", Vector3(-1.025, 0.62, 0.0), Vector3(0.035, 0.07, 1.55), lamp_mat))
 	vehicle.add_child(_box("RightEnergyStrip", Vector3(1.025, 0.62, 0.0), Vector3(0.035, 0.07, 1.55), lamp_mat))
 	vehicle.add_child(_box("RoofBeacon", Vector3(0.0, 2.04, -0.10), Vector3(0.42, 0.08, 0.18), lamp_mat))
+	var recon_array := _box("ReconSensorArray", Vector3(0.0, 2.05, 0.28), Vector3(0.34, 0.18, 0.48), metal_mat)
+	recon_array.visible = false
+	vehicle.add_child(recon_array)
+	var cargo_pod := _box("TechCargoPod", Vector3(0.0, 2.08, 0.16), Vector3(0.92, 0.22, 0.82), armor_mat)
+	cargo_pod.visible = false
+	vehicle.add_child(cargo_pod)
 
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -221,6 +228,8 @@ func _cycle_vehicle_style() -> void:
 	var body := vehicle.get_node_or_null("ArmoredBody") as MeshInstance3D
 	var bonnet := vehicle.get_node_or_null("FrontBonnet") as MeshInstance3D
 	var roof := vehicle.get_node_or_null("CabinRoof") as MeshInstance3D
+	var recon_array := vehicle.get_node_or_null("ReconSensorArray") as MeshInstance3D
+	var cargo_pod := vehicle.get_node_or_null("TechCargoPod") as MeshInstance3D
 	var body_colors := [Color(0.12, 0.20, 0.25), Color(0.16, 0.24, 0.19), Color(0.18, 0.16, 0.27)]
 	var armor_colors := [Color(0.24, 0.34, 0.39), Color(0.34, 0.39, 0.27), Color(0.35, 0.27, 0.48)]
 	if is_instance_valid(body):
@@ -229,6 +238,10 @@ func _cycle_vehicle_style() -> void:
 		bonnet.material_override = _material(armor_colors[vehicle_style], 0.42, 0.4)
 	if is_instance_valid(roof):
 		roof.material_override = _material(armor_colors[vehicle_style], 0.42, 0.4)
+	if is_instance_valid(recon_array):
+		recon_array.visible = vehicle_style == 1
+	if is_instance_valid(cargo_pod):
+		cargo_pod.visible = vehicle_style == 2
 	feedback.emit("VEHICLE CONFIG • " + VEHICLE_STYLES[vehicle_style])
 
 func _material(color: Color, metallic: float, roughness: float, emission_color: Color = Color.BLACK, emission_energy: float = 0.0) -> StandardMaterial3D:
