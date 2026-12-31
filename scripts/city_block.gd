@@ -121,6 +121,7 @@ func _create_buildings() -> void:
 			_create_building_shell(building, height, side, concrete_material if index % 2 == 0 else dark_material)
 			_add_windows(building, height, side)
 			_add_facade_details(building, side, index, height)
+			_add_architectural_trim(building, side, index, height)
 			_create_interior_furnishing(building, side, index, height)
 
 
@@ -138,6 +139,18 @@ func _create_building_shell(building: Node3D, height: float, street_side: float,
 	_add_room_piece(building, "EntranceWallLeft", Vector3(entrance_x, -height * 0.5 + room_height * 0.5, -2.7), Vector3(wall_thickness, room_height, 3.6), wall_material)
 	_add_room_piece(building, "EntranceWallRight", Vector3(entrance_x, -height * 0.5 + room_height * 0.5, 2.7), Vector3(wall_thickness, room_height, 3.6), wall_material)
 	_add_room_piece(building, "UpperBuildingVolume", Vector3(0, -height * 0.5 + room_height + maxf((height - room_height) * 0.5, 0.1), 0), Vector3(BUILDING_WIDTH, maxf(height - room_height, 0.2), BUILDING_DEPTH), wall_material)
+
+
+func _add_architectural_trim(building: Node3D, street_side: float, building_index: int, building_height: float) -> void:
+	var facade_x := -street_side * (BUILDING_WIDTH * 0.5 + 0.035)
+	var trim_material := accent_material if building_index % 2 == 0 else dark_material
+	# Roofline cap and vertical facade ribs give each block a distinct silhouette.
+	_add_box_visual_on(building, "RooflineCap", Vector3(0.0, building_height * 0.5 - 0.12, 0.0), Vector3(BUILDING_WIDTH + 0.34, 0.24, BUILDING_DEPTH + 0.34), trim_material)
+	for rib_index in range(3):
+		var z_offset := -3.0 + float(rib_index) * 3.0
+		_add_box_visual_on(building, "FacadeRib_%d" % rib_index, Vector3(facade_x, 0.0, z_offset), Vector3(0.12, building_height - 0.6, 0.16), dark_material)
+	var panel_material := _material(Color(0.08, 0.42, 0.58), 0.85, 0.25, 0.55)
+	_add_box_visual_on(building, "DistrictLightPanel", Vector3(facade_x - street_side * 0.08, 1.95, -3.15), Vector3(0.06, 0.42, 0.86), panel_material)
 
 func _create_interior_furnishing(building: Node3D, street_side: float, building_index: int, building_height: float) -> void:
 	var desk_material := _material(Color(0.20, 0.25, 0.28))
@@ -358,6 +371,14 @@ func _create_street_furniture() -> void:
 		_add_box_visual("LampArm_%d" % index, Vector3(x_position - side * 0.28, 3.18, z_position), Vector3(0.58, 0.10, 0.10), dark_material)
 		_add_box_visual("LampHead_%d" % index, Vector3(x_position - side * 0.52, 3.10, z_position), Vector3(0.42, 0.14, 0.30), accent_material)
 		_add_box_visual("LampBase_%d" % index, Vector3(x_position, 0.28, z_position), Vector3(0.34, 0.48, 0.34), dark_material)
+		var street_light := OmniLight3D.new()
+		street_light.name = "StreetGlow_%d" % index
+		street_light.position = Vector3(x_position - side * 0.52, 3.02, z_position)
+		street_light.light_color = Color(0.34, 0.68, 0.92) if mission_id == "power_grid" else Color(0.82, 0.72, 0.52)
+		street_light.light_energy = 0.48
+		street_light.omni_range = 6.5
+		street_light.shadow_enabled = false
+		add_child(street_light)
 
 	for index in range(8):
 		var z_position := -27.0 + float(index) * 7.2
