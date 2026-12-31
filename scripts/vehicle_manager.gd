@@ -16,8 +16,10 @@ var saved_player_mask := 1
 
 const MAX_SPEED := 10.0
 const REVERSE_SPEED := 4.0
-const ACCELERATION := 7.0
-const TURN_SPEED := 1.65
+const ACCELERATION := 5.5
+const COAST_DECELERATION := 3.8
+const TURN_SPEED := 1.35
+const INPUT_DEADZONE := 0.06
 
 func _ready() -> void:
 	_create_vehicle()
@@ -36,17 +38,24 @@ func _physics_process(delta: float) -> void:
 		return
 	var throttle := Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
 	var steering := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
-	if absf(throttle) > 0.01:
+	if absf(throttle) < INPUT_DEADZONE:
+		throttle = 0.0
+	if absf(steering) < INPUT_DEADZONE:
+		steering = 0.0
+	if throttle != 0.0:
 		var limit := REVERSE_SPEED if throttle > 0.0 else MAX_SPEED
 		speed = move_toward(speed, throttle * limit, ACCELERATION * delta)
 	else:
-		speed = move_toward(speed, 0.0, ACCELERATION * 0.65 * delta)
-	if absf(speed) > 0.15:
-		vehicle.rotate_y(steering * TURN_SPEED * delta * signf(speed))
+		speed = move_toward(speed, 0.0, COAST_DECELERATION * delta)
+	if absf(speed) > 0.2 and steering != 0.0:
+		vehicle.rotate_y(steering * TURN_SPEED * delta * clampf(absf(speed) / MAX_SPEED, 0.25, 1.0) * signf(speed))
 	var forward := -vehicle.global_transform.basis.z
 	vehicle.velocity.x = forward.x * speed
 	vehicle.velocity.z = forward.z * speed
-	vehicle.velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
+	if vehicle.is_on_floor():
+		vehicle.velocity.y = 0.0
+	else:
+		vehicle.velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
 	vehicle.move_and_slide()
 
 func _update_prompt(message: String, available: bool) -> void:
@@ -101,6 +110,10 @@ func _create_vehicle() -> void:
 	vehicle.position = Vector3(3.0, 0.9, 8.0)
 	vehicle.collision_layer = 1
 	vehicle.collision_mask = 1
+	vehicle.safe_margin = 0.02
+	vehicle.floor_snap_length = 0.28
+	vehicle.floor_stop_on_slope = true
+	vehicle.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	add_child(vehicle)
 
 	var body_mat := _material(Color(0.12, 0.20, 0.25), 0.58, 0.34)
@@ -147,6 +160,8 @@ func _create_vehicle() -> void:
 	vehicle_camera.name = "VehicleCamera"
 	vehicle_camera.position = Vector3(0.0, 1.0, 0.0)
 	vehicle_camera.rotation.x = deg_to_rad(-12.0)
+	vehicle_camera.current = false
+	pivot.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	pivot.add_child(vehicle_camera)
 
 func _add_wheel(side: float, axle: float, rubber: Material, hub: Material) -> void:
