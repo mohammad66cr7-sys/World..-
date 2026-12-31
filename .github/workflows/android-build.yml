@@ -53,6 +53,10 @@ jobs:
             cp -a "$TMP_DIR/unpacked/." "$TEMPLATE_DIR/"
           fi
           test -f "$TEMPLATE_DIR/android_source.zip"
+          # Godot's Gradle export requires the Android build template inside the project.
+          mkdir -p android
+          unzip -oq "$TEMPLATE_DIR/android_source.zip" -d android
+          test -d android/build
           mkdir -p "$HOME/.android"
           keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore"             -storepass android -alias androiddebugkey -keypass android             -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
 
